@@ -1,0 +1,16 @@
+/.hvigor/
+/.idea/
+**/build/
+**/oh_modules/
+**/local.properties
+**/__pycache__/
+*.hap
+*.hsp
+*.app
+*.p12
+*.pem
+*.cer
+*.p7b
+*.jks
+.env
+/verification/local/
