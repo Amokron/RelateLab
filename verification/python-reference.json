@@ -1,0 +1,106 @@
+[
+  {
+    "personality": "warm",
+    "event": {
+      "kind": "support",
+      "intensity": 1,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.28839706056028713,
+      "disclosure": 0.12,
+      "boundary": 0.15
+    }
+  },
+  {
+    "personality": "warm",
+    "event": {
+      "kind": "support",
+      "intensity": 0.65,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.2751870087121838,
+      "disclosure": 0.12,
+      "boundary": 0.15
+    }
+  },
+  {
+    "personality": "warm",
+    "event": {
+      "kind": "boundary_respect",
+      "intensity": 1,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.2742341032696112,
+      "disclosure": 0.12,
+      "boundary": 0.16803354251609603
+    }
+  },
+  {
+    "personality": "warm",
+    "event": {
+      "kind": "boundary_violation",
+      "intensity": 1,
+      "severity": 0.75
+    },
+    "expected": {
+      "trust": 0.14660558973142443,
+      "disclosure": 0.06041798000124475,
+      "boundary": 0.06361689273354541
+    }
+  },
+  {
+    "personality": "reserved",
+    "event": {
+      "kind": "support",
+      "intensity": 1,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.25870678666852087,
+      "disclosure": 0.12,
+      "boundary": 0.15
+    }
+  },
+  {
+    "personality": "reserved",
+    "event": {
+      "kind": "support",
+      "intensity": 0.65,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.25567096937852984,
+      "disclosure": 0.12,
+      "boundary": 0.15
+    }
+  },
+  {
+    "personality": "reserved",
+    "event": {
+      "kind": "boundary_respect",
+      "intensity": 1,
+      "severity": 0
+    },
+    "expected": {
+      "trust": 0.2554536501517891,
+      "disclosure": 0.12,
+      "boundary": 0.1540843894698414
+    }
+  },
+  {
+    "personality": "reserved",
+    "event": {
+      "kind": "boundary_violation",
+      "intensity": 1,
+      "severity": 0.75
+    },
+    "expected": {
+      "trust": 0.13203881308156734,
+      "disclosure": 0.042430555139413864,
+      "boundary": 0.040899038086154374
+    }
+  }
+]

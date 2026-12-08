@@ -1,0 +1,13 @@
+Python warm     support            1 expected {"trust":0.28839706056028713,"disclosure":0.12,"boundary":0.15} actual {"trust":0.28839706056028713,"disclosure":0.12,"boundary":0.15}
+Python warm     support            0.65 expected {"trust":0.2751870087121838,"disclosure":0.12,"boundary":0.15} actual {"trust":0.2751870087121838,"disclosure":0.12,"boundary":0.15}
+Python warm     boundary_respect   1 expected {"trust":0.2742341032696112,"disclosure":0.12,"boundary":0.16803354251609603} actual {"trust":0.2742341032696112,"disclosure":0.12,"boundary":0.16803354251609603}
+Python warm     boundary_violation 1 expected {"trust":0.14660558973142443,"disclosure":0.06041798000124475,"boundary":0.06361689273354541} actual {"trust":0.14660558973142443,"disclosure":0.06041798000124475,"boundary":0.06361689273354541}
+Python reserved support            1 expected {"trust":0.25870678666852087,"disclosure":0.12,"boundary":0.15} actual {"trust":0.25870678666852087,"disclosure":0.12,"boundary":0.15}
+Python reserved support            0.65 expected {"trust":0.25567096937852984,"disclosure":0.12,"boundary":0.15} actual {"trust":0.25567096937852984,"disclosure":0.12,"boundary":0.15}
+Python reserved boundary_respect   1 expected {"trust":0.2554536501517891,"disclosure":0.12,"boundary":0.1540843894698414} actual {"trust":0.2554536501517891,"disclosure":0.12,"boundary":0.1540843894698414}
+Python reserved boundary_violation 1 expected {"trust":0.13203881308156734,"disclosure":0.042430555139413864,"boundary":0.040899038086154374} actual {"trust":0.13203881308156734,"disclosure":0.042430555139413864,"boundary":0.040899038086154374}
+Same final choice check → review → invite => voice
+Same final choice check → share → invite => statement
+All 8 routes and 24 save round trips passed.
+Bounds at 0 / 1 and exact branch thresholds passed.
+Invalid options, events and malformed/forged saves rejected.
