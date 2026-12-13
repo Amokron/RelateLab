@@ -46,11 +46,11 @@ export function actorPresent(node: string, line: number, actor: string): boolean
   if (node === 'recording') {
     return actor === 'xu' && line >= 2;
   }
-  if (node === 'hall') {
+  if (node === 'hall' || node === 'review') {
     return actor === 'ning';
   }
   if (node === 'aired') {
-    return line < 2 || actor === 'xu';
+    return line < 3 || actor === 'xu';
   }
   return node === 'studio' || node === 'voice' || node === 'statement';
 }
@@ -70,7 +70,7 @@ export function notesFor(node: string, line: number, actor: string): CharacterNo
       reconsider: '有能立刻采用的替代办法时，他愿意重新分工。'
     };
   }
-  if (node === 'hall') {
+  if (node === 'hall' || node === 'review') {
     return {
       goal: '听清你们准备怎样处理那盘带子。',
       boundary: line > 2 ? '谈到录音后半段时，她希望先确认能公开的范围。' : '带子该怎样处理，她希望有机会先确认。',

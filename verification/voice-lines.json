@@ -5,6 +5,11 @@
     "text": "我们确实把那一晚讲清楚了。"
   },
   {
+    "key": "aired_new_erase",
+    "speaker": "xu",
+    "text": "我把站里的回放撤了。站里存的这份还能关，别人手机里的那几秒我不知道该找谁。原来我一直盯着一条旧帖子，没想过我们也会留下下一条。"
+  },
+  {
     "key": "hall_1",
     "speaker": "ning",
     "text": "我听说你把那盘带子翻出来了。"
@@ -35,6 +40,26 @@
     "text": "发出去之前，让我先听一遍。就一遍。"
   },
   {
+    "key": "hall_honest_new_listen-first",
+    "speaker": "ning",
+    "text": "我还想分清两件事：有人听过，和我同意再放一遍。听到过的人可以问我怎么记这件事，放之前请再问过我。"
+  },
+  {
+    "key": "hall_new_permission",
+    "speaker": "ning",
+    "text": "你可以看看这张纸。我留它是为了记清我做过什么。至于我为什么按下去，我想先知道你准备用谁的名义说。"
+  },
+  {
+    "key": "hall_new_switch",
+    "speaker": "ning",
+    "text": "我伸手按的是三号话筒。后来直播断了，两个时间隔得近，交接的时候被写成了一行。那行字我改过一次，第二天又有人改回去了。"
+  },
+  {
+    "key": "hall_new_why",
+    "speaker": "ning",
+    "text": "那晚戴耳机的人听不到屋里的声音。我摘下耳机才发现她一直没说完。那声「等一下」很轻，隔着玻璃谁也没听见。"
+  },
+  {
     "key": "hall_push_0",
     "speaker": "ning",
     "text": "讲清楚。"
@@ -43,6 +68,11 @@
     "key": "hall_push_1",
     "speaker": "ning",
     "text": "用谁的话讲？你的，还是她的？"
+  },
+  {
+    "key": "hall_push_new_minimum",
+    "speaker": "ning",
+    "text": "我只跟你核对签过的字。说完这两张纸，我先回去还钥匙。剩下的你们自己决定。"
   },
   {
     "key": "hall_scope_0",
@@ -58,6 +88,11 @@
     "key": "hall_scope_3",
     "speaker": "ning",
     "text": "我不需要你替我说。我需要你先让我知道。"
+  },
+  {
+    "key": "hall_scope_new_offer",
+    "speaker": "ning",
+    "text": "我只认我签的那张。另一张在走廊尽头值班室。要是上面还写着我没碰过的开关，今晚就得把两个时间分开。"
   },
   {
     "key": "recording_2",
@@ -100,6 +135,21 @@
     "text": "现在你也听见了。那我就当，有些话不用我一个人记住。"
   },
   {
+    "key": "recording_new_call",
+    "speaker": "xu",
+    "text": "林宁今天也来了。我本来只约她还钥匙。要是现在把带子拿出去，我得先回答她一句：我请她来，究竟是想问她，还是想让她签字？"
+  },
+  {
+    "key": "recording_new_catalogue",
+    "speaker": "xu",
+    "text": "实习生今天来收钥匙，问我档案该写谁的名字。我发现广播站每换一届，就把同一句话抄到下一本交接册里。"
+  },
+  {
+    "key": "recording_new_first-listen",
+    "speaker": "xu",
+    "text": "我那晚在楼下搬音箱。后来他们把钥匙交给我，说原带里有答案。我听了好多遍，到现在还是会把听见的东西和别人后来告诉我的弄混。"
+  },
+  {
     "key": "recording_timeline_1",
     "speaker": "xu",
     "text": "时间对得上。二十一点五十二分，值班员手动断开了直播线。"
@@ -110,9 +160,49 @@
     "text": "至少这一条是硬的。剩下的，得靠人开口。"
   },
   {
+    "key": "review_agree_new_space",
+    "speaker": "ning",
+    "text": "行。这两行可以读。被我按掉的那段话，让它留在原来那盘带子里。到了桌上我再听一次开场。"
+  },
+  {
+    "key": "review_index_new_hold",
+    "speaker": "ning",
+    "text": "你需要的是两条时间。把位置写进去，拿到备稿的人就能跳过两条时间，直接去听我不想放的那一段。"
+  },
+  {
+    "key": "review_keep_new_carry",
+    "speaker": "ning",
+    "text": "把备忘带上。要播的话，我们在话筒跟前再读一遍。我想亲耳听你们怎么断句。"
+  },
+  {
+    "key": "review_new_compare",
+    "speaker": "ning",
+    "text": "你来对时间。我记得那天的事，可我不想让这张纸因为是我带来的，就比另一张更有分量。"
+  },
+  {
+    "key": "review_new_limit",
+    "speaker": "ning",
+    "text": "有人问为什么，我可以回答我的那一步。我没有替另一个人答应公开她说的话。纸上这一栏，你准备怎么写？"
+  },
+  {
+    "key": "review_new_recording",
+    "speaker": "ning",
+    "text": "你看五十一分，话筒又开了。那天就算我没碰那个键，一分钟以后，值班员也会按他的流程断外送。磁带还会继续转。"
+  },
+  {
     "key": "statement_2",
     "speaker": "ning",
     "text": "就按这两行念。原录音，请收回档案袋。"
+  },
+  {
+    "key": "statement_new_handback",
+    "speaker": "xu",
+    "text": "我把下一届要抄的交接册也改了。那帮人要是还追着问，我会让他们先把两条时间读完。"
+  },
+  {
+    "key": "statement_new_lock",
+    "speaker": "ning",
+    "text": "这盒我自己去还。交接单上是我的名字，借阅栏留空。今天这样，我能接受。"
   },
   {
     "key": "studio_1",
@@ -170,6 +260,36 @@
     "text": "把你们核对过的两行给我。我来选哪些字可以念。"
   },
   {
+    "key": "studio_new_agreed",
+    "speaker": "ning",
+    "text": "这就是我在窗边念过的两行。我先确认播到哪里。等会儿许舟读到第二个时间，我会把后面那张纸收起来。"
+  },
+  {
+    "key": "studio_new_breath",
+    "speaker": "ning",
+    "text": "这里停一下。把三分钟读出来，听众才知道这是两件事。我按话筒的时候，值班员的手还不在直播键上。"
+  },
+  {
+    "key": "studio_new_control",
+    "speaker": "xu",
+    "text": "我们还来得及试一次。要是哪句话说到一半需要停，你们先抬手。我看见手就拉推子，让站标先顶上。"
+  },
+  {
+    "key": "studio_new_draft",
+    "speaker": "xu",
+    "text": "我写了三次开场。第一遍写「当时因为」，往下接不上。第二遍写「有人说」，读出来跟留言板一样。我把那两行留下，你们听听看够不够。"
+  },
+  {
+    "key": "studio_new_indexed",
+    "speaker": "ning",
+    "text": "我看见备稿上多了原带的位置。现在我得先确认它会不会被念出去。你们要是想我开口，就把这件事算进去。"
+  },
+  {
+    "key": "studio_new_pending",
+    "speaker": "ning",
+    "text": "走廊那张只是备忘。我会听完开场再同意。还有几分钟，先看看这两行读出来到底是什么意思。"
+  },
+  {
     "key": "studio_read_0",
     "speaker": "ning",
     "text": "两行够了。"
@@ -193,5 +313,20 @@
     "key": "voice_2",
     "speaker": "ning",
     "text": "有人需要安静几分钟，我就先让广播停了。之后的事，留给当事人自己说。"
+  },
+  {
+    "key": "voice_new_close",
+    "speaker": "ning",
+    "text": "我想留下的是这几句话。今天说到这里就够了。谢谢你们把最后一段也留给我决定。"
+  },
+  {
+    "key": "voice_new_precision",
+    "speaker": "ning",
+    "text": "准确一点，是三号话筒停了两分钟。直播线路是后来由值班员断开的。节目单和值班记录都在，想查的人可以去查这两处时间。"
+  },
+  {
+    "key": "voice_new_work",
+    "speaker": "xu",
+    "text": "先存这期节目。旧带子的权限写回原盒，别跟公开稿放一起。之后有人来问，我就把这两条记录给他看。"
   }
 ]

@@ -1,6 +1,6 @@
 """Drive the installed RelateLab HAP on a HarmonyOS emulator.
 
-Usage: python verification/emulator_check.py <hdc.exe> <emulator-target> [--screen WIDTHxHEIGHT]
+Usage: python verification/emulator_check.py <hdc.exe> <emulator-target> [--screen WIDTHxHEIGHT | --stage | --content]
 
 Advance with the labelled dialogue control. The character targets are tested
 separately, including a resume after the process is killed.
@@ -17,13 +17,20 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('hdc_path')
 parser.add_argument('target')
-parser.add_argument('--screen', choices=['360x780', '412x915'],
-                    help='Capture a shorter layout check on a device configured to this size in vp.')
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--screen', choices=['360x780', '412x915'],
+                  help='Capture a shorter layout check on a device configured to this size in vp.')
+mode.add_argument('--stage', action='store_true', help='Check portrait and background transitions.')
+mode.add_argument('--content', action='store_true', help='Check the evidence gate and two contrasting endings.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
 if args.screen:
     out = out / args.screen
+elif args.stage:
+    out = out / 'stage'
+elif args.content:
+    out = out / 'expanded'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
@@ -74,17 +81,18 @@ def tap(label, gesture='click'):
     tap_node(find(label), gesture)
 
 
-def tap_node(node, gesture='click'):
+def tap_node(node, gesture='click', vertical_fraction=0.5):
     left, top, right, bottom = bounds_of(node)
     hdc('shell', 'uitest', 'uiInput', gesture,
-        str((left + right) // 2), str((top + bottom) // 2))
+        str((left + right) // 2), str(top + round((bottom - top) * vertical_fraction)))
     time.sleep(0.35)
 
 
-def advance_until(label, limit=48):
+def advance_until(label, limit=48, prefix=False):
     for _ in range(limit):
         current = layout()
-        if any(label in (node.get('text'), node.get('key')) for node in current):
+        if any(label == node.get('key') or label == node.get('text') or
+               (prefix and node.get('text', '').startswith(label)) for node in current):
             return
         next_button = next((node for node in current if node.get('key') == 'dialogue-next'), None)
         if next_button is not None:
@@ -130,7 +138,120 @@ def start_new():
         tap('进入广播站')
 
 
-def play(opening, hallway, final, ending, capture_stage=False):
+def stage_slots(*actors):
+    current = layout()
+    keys = [node.get('key', '') for node in current]
+    assert keys.count('scene-background') == 1
+    assert sorted(key for key in keys if key.startswith('portrait-')) == [
+        'portrait-' + actor for actor in sorted(actors)
+    ]
+    return {node['key']: bounds_of(node) for node in current
+            if node.get('key', '').startswith('actor-')}
+
+
+def capture_after_advance(filename, rapid_taps=1, delay=0):
+    left, top, right, bottom = bounds_of(find('dialogue-next'))
+    tap_command = f'uitest uiInput click {(left + right) // 2} {(top + bottom) // 2}'
+    remote = f'/data/local/tmp/relatelab-{filename}.jpeg'
+    commands = [tap_command] * rapid_taps
+    if delay:
+        commands.append(f'sleep {delay}')
+    commands.append(f'snapshot_display -f {remote}')
+    result = hdc('shell', '; '.join(commands))
+    assert 'success' in result, result
+    hdc('file', 'recv', remote, str(out / f'{filename}.jpeg'))
+
+
+def check_stage():
+    assert not stage_slots()
+    advance_until('actor-xu')
+    find('你来了。这盘带子是六年前最后一次排练的录音，出事以后一直锁在我柜子里。')
+    advance_until('实习生今天来收钥匙', prefix=True)
+    find('实习生今天来收钥匙，问我档案该写谁的名字。我发现广播站每换一届，就把同一句话抄到下一本交接册里。')
+    original = stage_slots('xu')
+    capture('portrait-before')
+    capture_after_advance('portrait-changing', delay=0.055)
+    find('留言板到现在还说，那晚是林宁自己把整段节目掐了。说得像她抢话筒，抢镜头。')
+    assert stage_slots('xu') == original
+    capture('portrait-after')
+    advance_until(CHOICE_TAG)
+    tap('choice-ask')
+    advance_until('许舟把准备好的长消息', prefix=True)
+    find('许舟把准备好的长消息删到只剩一句，问林宁能不能先见一面。手机亮了一下，回复只有五个字：到窗边来说。')
+    capture_after_advance('scene-changing')
+    find('走廊尽头的窗打不开。林宁站在那儿，替你扶住窗框。')
+    hallway = stage_slots('ning')
+    assert set(hallway) == {'actor-ning'}
+    capture('scene-after')
+
+    advance_until(CHOICE_TAG)
+    tap('choice-scope')
+    verify_evidence('keep')
+    find('stage-cue-mark')
+    capture('cue-mark')
+    advance_until('还有十三分钟。', prefix=True)
+    find('还有十三分钟。能确认的都在这两行里了。')
+    studio = stage_slots('xu', 'ning')
+    assert studio['actor-xu'][2] == studio['actor-ning'][0]
+    assert studio['actor-ning'][0] == hallway['actor-ning'][0]
+    capture('xu-speaking')
+    advance_until('我知道。我只想知道', prefix=True)
+    find('我知道。我只想知道，剩下的空白谁来填。')
+    assert stage_slots('xu', 'ning') == studio
+    capture('ning-speaking')
+    capture_after_advance('rapid-switch', rapid_taps=4)
+    advance_until('stage-cue-fader')
+    capture('cue-fader')
+    advance_until(CHOICE_TAG)
+    assert stage_slots('xu', 'ning') == studio
+    # The bottom part of the actor's target sits behind the action cards at this point.
+    tap_node(find('actor-ning'), vertical_fraction=0.2)
+    assert '轻点返回对白' in texts()
+    tap('dismiss-aside')
+    assert CHOICE_TAG in texts()
+    tap('choice-invite')
+    advance_until('stage-cue-lamp-on')
+    capture('cue-lamp-on')
+    advance_until('stage-cue-lamp-off')
+    capture('cue-lamp-off')
+    advance_until('把自己的声音留下')
+    log('Stage checks passed: single portrait per actor, single background, fixed slots, '
+        'rapid advance, actor tap, four stage cues and reachable ending.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+
+
+def verify_evidence(review, check_gate=False):
+    advance_until('evidence-program')
+    if check_gate:
+        tap('dialogue-next')
+        assert '先查看两份记录' in texts()
+    tap('evidence-program')
+    if check_gate:
+        assert any('21:49' in text and '21:51' in text for text in texts())
+        capture('program')
+    tap('返回核对')
+    if check_gate:
+        tap('dialogue-next')
+        assert '先查看两份记录' in texts()
+        hdc('shell', 'aa', 'force-stop', bundle)
+        launch()
+        tap('继续收听')
+        advance_until('evidence-program')
+        assert '先查看两份记录' in texts()
+        tap('evidence-program')
+        tap('返回核对')
+    tap('evidence-control')
+    if check_gate:
+        assert any('21:52' in text for text in texts())
+        capture('control')
+    tap('返回核对')
+    advance_until('choice-' + review)
+    if check_gate:
+        capture('review-choices')
+    tap('choice-' + review)
+
+
+def play(opening, hallway, final, ending, capture_stage=False, review='keep', check_gate=False):
     start_new()
     advance_until(CHOICE_TAG)
     tap(opening)
@@ -139,6 +260,7 @@ def play(opening, hallway, final, ending, capture_stage=False):
         capture('p0-right-speaker')
     advance_until(CHOICE_TAG)
     tap(hallway)
+    verify_evidence(review, check_gate)
     if capture_stage:
         advance_until('actor-xu')
         advance_until(CHOICE_TAG)
@@ -147,15 +269,25 @@ def play(opening, hallway, final, ending, capture_stage=False):
     tap(final)
     advance_until(ending)
     capture(f'ending-{ending[:2]}')
-    log(f'{opening} → {hallway} → {final} → {ending}')
+    log(f'{opening} → {hallway} → {review} → {final} → {ending}')
 
 
 hdc('shell', 'aa', 'force-stop', bundle)
 launch()
 advance_until(HOME_TITLE)
 assert '本地存档暂时不可用，本轮进度不会被保存。' not in texts()
-capture('home')
+if not args.stage:
+    capture('home')
 start_new()
+if args.content:
+    play('先问一句：她愿意吗', '坦白你听见了什么', '请林宁自己说', '把自己的声音留下',
+         review='agree', check_gate=True)
+    play('先问一句：她愿意吗', '坦白你听见了什么', '请林宁自己说', '把余下的事留在档案袋里')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+    sys.exit(0)
+if args.stage:
+    check_stage()
+    sys.exit(0)
 if args.screen:
     capture('narration')
     advance_until(CHOICE_TAG)
@@ -219,6 +351,7 @@ advance_until(CHOICE_TAG)
 tap('先核对时间轴')
 advance_until('你的决定')
 tap('先问她希望你怎么办')
+verify_evidence('keep')
 advance_until('你的决定')
 tap('请林宁自己说')
 advance_until('如果我讲到一半，停下来呢？')

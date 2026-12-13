@@ -14,6 +14,7 @@ export class AudioDirector {
   private ambience?: media.AVPlayer;
   private ambiencePath?: string;
   private token: number = 0;
+  private voiceActive: boolean = false;
   private ambienceWanted: boolean = false;
 
   constructor(context: common.UIAbilityContext) {
@@ -39,6 +40,10 @@ export class AudioDirector {
     return this.muted;
   }
 
+  isVoiceActive(): boolean {
+    return this.voiceActive;
+  }
+
   async playVoice(key: string): Promise<void> {
     const token: number = this.token + 1;
     this.token = token;
@@ -46,6 +51,7 @@ export class AudioDirector {
     if (this.muted || key.length === 0) {
       return;
     }
+    this.voiceActive = true;
     const path: string = 'voice/' + key + '.wav';
     try {
       const fd = await this.context.resourceManager.getRawFd(path);
@@ -81,7 +87,9 @@ export class AudioDirector {
       });
       player.fdSrc = { fd: fd.fd, offset: fd.offset, length: fd.length };
     } catch (error) {
-      this.releaseVoice();
+      if (token === this.token) {
+        this.releaseVoice();
+      }
     }
   }
 
@@ -95,6 +103,7 @@ export class AudioDirector {
     const path: string | undefined = this.voicePath;
     this.voice = undefined;
     this.voicePath = undefined;
+    this.voiceActive = false;
     if (player !== undefined) {
       player.release().then(() => {}).catch(() => {});
     }

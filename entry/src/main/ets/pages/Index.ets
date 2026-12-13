@@ -1,5 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { StageActor } from '../components/StageActor';
+import { StageCue } from '../components/StageCue';
+import { StageImage } from '../components/StageImage';
 import { AudioDirector } from '../game/Audio';
 import type { CharacterNotes, Expression } from '../game/Performance';
 import { actorPresent, expressionAsset, notesFor } from '../game/Performance';
@@ -8,8 +10,8 @@ import {
   advance, canChoose, choose, currentLine, isLastLine, logFor, newGame, voiceKey
 } from '../game/Game';
 import { SaveSlot } from '../game/SaveSlot';
-import type { Choice, Line } from '../game/Story';
-import { asideAt, endingTitle, isEnding, sceneFor } from '../game/Story';
+import type { Choice, Evidence, Line } from '../game/Story';
+import { asideAt, EVIDENCE, endingTitle, isEnding, sceneFor } from '../game/Story';
 
 const INK: string = '#0D191E';
 const PAPER: string = '#F4EADE';
@@ -41,11 +43,10 @@ struct Index {
   @State private asideText: string = '';
   @State private roleActor: string = '';
   @State private showSettings: boolean = false;
+  @State private evidenceIndex: number = -1;
+  @State private readEvidence: string[] = [];
   private focusTimer: number = -1;
   private asideCounts: Map<string, number> = new Map<string, number>();
-  @State private bgFront: string = 'studio';
-  @State private bgBack: string = 'studio';
-  @State private bgOpacity: number = 1;
   @State private endings: string[] = [];
   @State private unlocked: string = '';
   @State private logItems: LogEntry[] = [];
@@ -166,7 +167,6 @@ struct Index {
     this.ningExpr = 'neutral';
     this.clearFocus();
     this.notice = '';
-    this.syncBackground();
     this.syncLine();
     if (this.audio !== undefined) {
       this.audio.startAmbience();
@@ -202,22 +202,10 @@ struct Index {
     }
   }
 
-  private syncBackground(): void {
-    const background: string = sceneFor(this.progress.node).background;
-    if (background === this.bgFront) {
-      return;
-    }
-    this.bgBack = this.bgFront;
-    this.bgFront = background;
-    this.bgOpacity = 0;
-    animateTo({ duration: 420, curve: Curve.EaseOut }, (): void => {
-      this.bgOpacity = 1;
-    });
-  }
-
   private syncLine(): void {
     const line: Line = currentLine(this.progress);
-    this.syncBackground();
+    this.evidenceIndex = -1;
+    this.readEvidence = [];
     if (line.speaker === 'xu') {
       this.xuExpr = line.expression;
     } else if (line.speaker === 'ning') {
@@ -228,11 +216,7 @@ struct Index {
     this.revealed = 0;
     this.startReveal(line.text.length);
     if (this.audio !== undefined) {
-      if (line.speaker === 'narration') {
-        this.audio.stopVoice();
-      } else {
-        this.audio.playVoice(voiceKey(this.progress));
-      }
+      this.audio.playVoice(voiceKey(this.progress));
     }
     if (isEnding(this.progress.node) && this.unlocked !== this.progress.node) {
       this.unlockEnding(this.progress.node);
@@ -288,13 +272,20 @@ struct Index {
   private scheduleAuto(): void {
     this.clearAutoTimer();
     if (!this.auto || this.showLog || this.showEnding || this.showSettings ||
-      this.roleActor !== '' || this.asideActor !== '' || canChoose(this.progress)) {
+      this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
+      canChoose(this.progress) || this.awaitingEvidence()) {
       return;
     }
-    this.autoTimer = setTimeout((): void => {
-      this.autoTimer = -1;
-      this.tapNext();
-    }, 1500);
+    this.autoTimer = setTimeout((): void => { this.advanceAutomatically(); }, 1500);
+  }
+
+  private advanceAutomatically(): void {
+    this.autoTimer = -1;
+    if (this.audio !== undefined && this.audio.isVoiceActive()) {
+      this.autoTimer = setTimeout((): void => { this.advanceAutomatically(); }, 150);
+      return;
+    }
+    this.tapNext();
   }
 
   private tapNext(): void {
@@ -302,7 +293,8 @@ struct Index {
       this.closeAside();
       return;
     }
-    if (this.screen !== 'chapter' || this.showLog || this.showEnding || this.showSettings || this.roleActor !== '') {
+    if (this.screen !== 'chapter' || this.showLog || this.showEnding || this.showSettings || this.roleActor !== '' ||
+      this.evidenceIndex !== -1) {
       return;
     }
     if (this.busy) {
@@ -315,7 +307,7 @@ struct Index {
       this.scheduleAuto();
       return;
     }
-    if (canChoose(this.progress)) {
+    if (canChoose(this.progress) || this.awaitingEvidence()) {
       return;
     }
     if (isEnding(this.progress.node) && isLastLine(this.progress)) {
@@ -385,7 +377,7 @@ struct Index {
 
   private canInspect(actor: string): boolean {
     return this.screen === 'chapter' && !this.busy && !this.showLog && !this.showSettings &&
-      this.roleActor === '' && !this.showEnding &&
+      this.roleActor === '' && !this.showEnding && this.evidenceIndex === -1 &&
       actorPresent(this.progress.node, this.progress.line, actor);
   }
 
@@ -440,9 +432,27 @@ struct Index {
     this.resumeReading();
   }
 
+  private awaitingEvidence(): boolean {
+    return currentLine(this.progress).prop === 'evidence' && this.readEvidence.length < EVIDENCE.length;
+  }
+
+  private openEvidence(index: number): void {
+    const evidence = EVIDENCE[index];
+    this.clearTimers();
+    if (!this.readEvidence.includes(evidence.id)) {
+      this.readEvidence = this.readEvidence.concat([evidence.id]);
+    }
+    this.evidenceIndex = index;
+  }
+
+  private closeEvidence(): void {
+    this.evidenceIndex = -1;
+    this.resumeReading();
+  }
+
   private resumeReading(): void {
     if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
-      this.showSettings || this.roleActor !== '' || this.asideActor !== '') {
+      this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1) {
       return;
     }
     const length = currentLine(this.progress).text.length;
@@ -464,6 +474,8 @@ struct Index {
     }
     if (this.asideActor !== '') {
       this.closeAside();
+    } else if (this.evidenceIndex !== -1) {
+      this.closeEvidence();
     } else if (this.showSettings || this.roleActor !== '') {
       this.closeDetail();
     } else if (this.showLog) {
@@ -505,13 +517,18 @@ struct Index {
     if (node === 'recording') {
       return 0;
     }
-    if (node === 'hall') {
+    if (node === 'hall' || node === 'review') {
       return 1;
     }
     if (node === 'studio') {
       return 2;
     }
     return 3;
+  }
+
+  private showStageCue(): boolean {
+    const prop = currentLine(this.progress).prop;
+    return prop === 'mark' || prop === 'fader' || prop === 'lamp-on' || prop === 'lamp-off';
   }
 
   @Builder
@@ -550,11 +567,10 @@ struct Index {
   @Builder
   private Stage() {
     Stack({ alignContent: Alignment.Bottom }) {
-      Image($rawfile(this.bgBack + '.jpg'))
-        .width('100%').height('100%').objectFit(ImageFit.Cover).hitTestBehavior(HitTestMode.None)
-      Image($rawfile(this.bgFront + '.jpg'))
-        .width('100%').height('100%').objectFit(ImageFit.Cover)
-        .opacity(this.bgOpacity).hitTestBehavior(HitTestMode.None)
+      StageImage({
+        source: sceneFor(this.progress.node).background + '.jpg',
+        fadeOutMs: 150, fadeInMs: 270, dimBrightness: 0.18, testId: 'scene-background'
+      })
       Column()
         .width('100%').height('100%')
         .linearGradient({ direction: GradientDirection.Bottom, colors: [
@@ -567,34 +583,34 @@ struct Index {
         .id('stage-advance')
         .onClick((): void => { this.tapNext(); })
       Row() {
-        if (actorPresent(this.progress.node, this.progress.line, 'xu')) {
-          StageActor({
-            actor: 'xu',
-            label: '许舟',
-            portrait: expressionAsset('xu', this.xuExpr, this.artFiles),
-            expression: this.xuExpr,
-            focused: this.focusActor === 'xu',
-            listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'xu',
-            onTap: () => this.openAside('xu'),
-            onHold: () => this.openRole('xu')
-          })
-        } else {
-          Blank().width('50%').height('100%').hitTestBehavior(HitTestMode.None)
-        }
-        if (actorPresent(this.progress.node, this.progress.line, 'ning')) {
-          StageActor({
-            actor: 'ning',
-            label: '林宁',
-            portrait: expressionAsset('ning', this.ningExpr, this.artFiles),
-            expression: this.ningExpr,
-            focused: this.focusActor === 'ning',
-            listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'ning',
-            onTap: () => this.openAside('ning'),
-            onHold: () => this.openRole('ning')
-          })
-        } else {
-          Blank().width('50%').height('100%').hitTestBehavior(HitTestMode.None)
-        }
+        Stack() {
+          if (actorPresent(this.progress.node, this.progress.line, 'xu')) {
+            StageActor({
+              actor: 'xu',
+              label: '许舟',
+              portrait: expressionAsset('xu', this.xuExpr, this.artFiles),
+              expression: this.xuExpr,
+              focused: this.focusActor === 'xu',
+              listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'xu',
+              onTap: () => this.openAside('xu'),
+              onHold: () => this.openRole('xu')
+            })
+          }
+        }.width('50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        Stack() {
+          if (actorPresent(this.progress.node, this.progress.line, 'ning')) {
+            StageActor({
+              actor: 'ning',
+              label: '林宁',
+              portrait: expressionAsset('ning', this.ningExpr, this.artFiles),
+              expression: this.ningExpr,
+              focused: this.focusActor === 'ning',
+              listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'ning',
+              onTap: () => this.openAside('ning'),
+              onHold: () => this.openRole('ning')
+            })
+          }
+        }.width('50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('82%').alignItems(VerticalAlign.Bottom)
       .hitTestBehavior(HitTestMode.None)
@@ -692,10 +708,41 @@ struct Index {
   }
 
   @Builder
+  private EvidenceCards() {
+    Column({ space: 6 }) {
+      ForEach(EVIDENCE, (evidence: Evidence, index: number) => {
+        Button(evidence.label + (this.readEvidence.includes(evidence.id) ? '  ✓' : ''), { type: ButtonType.Normal })
+          .width('100%').height(46).borderRadius(12)
+          .fontSize(15).fontColor(PAPER).backgroundColor('#F2203339')
+          .border({ width: 1, color: '#43817B6D' })
+          .id('evidence-' + evidence.id)
+          .onClick((): void => { this.openEvidence(index); })
+      }, (evidence: Evidence) => evidence.id)
+    }.width('100%').padding({ bottom: 8 })
+  }
+
+  @Builder
+  private EvidenceSheet(evidence: Evidence) {
+    Column() {
+      Blank().layoutWeight(1).width('100%')
+        .onClick((): void => { this.closeEvidence(); })
+      Column({ space: 14 }) {
+        Text(evidence.label).fontSize(20).fontColor(ACCENT).width('100%')
+        Text(evidence.text).fontSize(16).lineHeight(28).fontColor(PAPER).width('100%')
+        this.SheetButton('返回核对', (): void => { this.closeEvidence(); })
+      }
+      .width('100%').constraintSize({ maxWidth: 560 })
+      .padding({ left: 22, right: 22, top: 20, bottom: 24 })
+      .backgroundColor(PANEL_DEEP).borderRadius({ topLeft: 22, topRight: 22 })
+    }.width('100%').height('100%').backgroundColor('#99091519')
+  }
+
+  @Builder
   private DialogueControls() {
     Row({ space: 10 }) {
       Text(this.asideActor !== '' ? '轻点返回对白' :
-        (this.showChoices() ? '选择一个行动' : (this.auto ? '自动播放中' : '轻点继续')))
+        (this.showChoices() ? '选择一个行动' : (this.awaitingEvidence() ? '先查看两份记录' :
+          (this.auto ? '自动播放中' : '轻点继续'))))
         .fontSize(11).fontColor('#BFCAC4')
         .height('100%').id('dialogue-next')
         .onClick((): void => { this.tapNext(); })
@@ -716,6 +763,11 @@ struct Index {
       this.Stage()
       Column() {
         this.TopBar()
+        if (this.showStageCue()) {
+          ForEach([currentLine(this.progress).prop], (prop: string) => {
+            StageCue({ cue: prop })
+          }, (prop: string) => prop)
+        }
         Blank().hitTestBehavior(HitTestMode.None)
         if (this.notice.length > 0) {
           Text(this.notice).fontSize(12).fontColor(ACCENT)
@@ -724,6 +776,10 @@ struct Index {
         Column() {
           if (this.showChoices()) {
             this.ActionCards()
+          }
+          if (this.asideActor === '' && currentLine(this.progress).prop === 'evidence' &&
+            this.revealed >= currentLine(this.progress).text.length) {
+            this.EvidenceCards()
           }
           ForEach([this.asideActor !== '' ? 'aside-' + this.asideActor : voiceKey(this.progress)], () => {
             this.Bubble()
@@ -954,6 +1010,9 @@ struct Index {
       }
       if (this.roleActor !== '' || this.showSettings) {
         this.DetailSheet()
+      }
+      if (this.evidenceIndex !== -1) {
+        this.EvidenceSheet(EVIDENCE[this.evidenceIndex])
       }
       if (this.showEnding) {
         Column() {

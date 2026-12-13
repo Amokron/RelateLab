@@ -1,20 +1,18 @@
 import type { Expression } from '../game/Performance';
 import { emotionSymbol } from '../game/Performance';
+import { StageImage } from './StageImage';
 
 @Component
 export struct StageActor {
   @Prop actor: string = '';
   @Prop label: string = '';
-  @Prop @Watch('portraitChanged') portrait: string = '';
+  @Prop portrait: string = '';
   @Prop @Watch('expressionChanged') expression: Expression = 'neutral';
   @Prop focused: boolean = false;
   @Prop listening: boolean = false;
   onTap: () => boolean = (): boolean => false;
   onHold: () => void = (): void => {};
 
-  @State private front: string = '';
-  @State private back: string = '';
-  @State private frontOpacity: number = 1;
   @State private breath: number = 1;
   @State private attention: number = 1;
   @State private symbol: string = '';
@@ -24,26 +22,12 @@ export struct StageActor {
   private attentionTimer: number = -1;
 
   aboutToAppear(): void {
-    this.front = this.portrait;
-    this.back = this.portrait;
     this.expressionChanged();
   }
 
   aboutToDisappear(): void {
     clearTimeout(this.symbolTimer);
     clearTimeout(this.attentionTimer);
-  }
-
-  private portraitChanged(): void {
-    if (this.portrait === this.front) {
-      return;
-    }
-    this.back = this.front;
-    this.front = this.portrait;
-    this.frontOpacity = 0;
-    this.getUIContext().animateTo({ duration: 140, curve: Curve.EaseInOut }, (): void => {
-      this.frontOpacity = 1;
-    });
   }
 
   private expressionChanged(): void {
@@ -90,12 +74,7 @@ export struct StageActor {
       Stack({ alignContent: Alignment.Bottom }) {
         Stack() {
           Stack({ alignContent: Alignment.Bottom }) {
-            Image($rawfile(this.back))
-              .width('100%').height('100%').objectFit(ImageFit.Cover)
-              .draggable(false).hitTestBehavior(HitTestMode.None)
-            Image($rawfile(this.front))
-              .width('100%').height('100%').objectFit(ImageFit.Cover)
-              .draggable(false).opacity(this.frontOpacity).hitTestBehavior(HitTestMode.None)
+            StageImage({ source: this.portrait, listening: this.listening, testId: 'portrait-' + this.actor })
           }
           .width('100%').height('100%')
           .scale({ x: 1, y: this.breath, centerY: '100%' })
@@ -106,7 +85,6 @@ export struct StageActor {
         .scale({ x: this.attention, y: this.attention, centerY: '70%' })
       }
       .width('100%').height('100%')
-      .opacity(this.listening ? 0.45 : 1)
       .translate({ x: this.horizontalNudge() })
       .animation({ duration: 260, curve: Curve.EaseInOut })
       .hitTestBehavior(HitTestMode.None)
@@ -132,7 +110,7 @@ export struct StageActor {
           TapGesture().onAction((): void => { this.acknowledge(); })
         ))
     }
-    .width('50%').height('100%').clip(true)
+    .width('100%').height('100%').clip(true)
     .transition(TransitionEffect.OPACITY.animation({ duration: 260, curve: Curve.EaseInOut }))
     .hitTestBehavior(HitTestMode.None)
   }

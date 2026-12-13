@@ -2,7 +2,7 @@
 
 ## 原则
 
-每句人物对白一个独立文件，文件名就是 `Game.voiceKey` 的值：场景行用 `<节点>_<行号>`，选择后的反应行用 `<节点>_<选项>_<序号>`。旁白不配音。文件名由脚本从 `Story.ets` 推导，不手写，所以改台词后重新生成即可，不会出现句子与音频错位。
+每句人物对白或旁白可接入一个独立文件，文件名由 `Game.voiceKey` 决定。原有场景行与反应行保留原来的文件名，扩充内容使用稳定的 `_new_<标识>` 后缀。当前包内保留 39 个临时音频文件，缺音频的句子仍可阅读。
 
 ## 音色
 
@@ -24,6 +24,7 @@ python verification/ambience.py
 ```
 
 - `voice-manifest.mjs` 读取 `Story.ets`，输出 `verification/voice-lines.json`，测试会检查编号唯一。
+- 向 `voice-manifest.mjs` 传入 Markdown 输出路径，会同时导出 MiniMax 人工生成清单，含人物对白、旁白、情绪和导出文件名。
 - `tts.py` 逐句合成、统一响度，写到 `entry/src/main/resources/rawfile/voice/`。
 - `ambience.py` 用 numpy 合成 30 秒无缝雨声（窗边雨、低频楼体、稀疏水滴），写到 `rawfile/audio/rain_loop.wav`。
 

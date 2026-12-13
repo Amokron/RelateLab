@@ -2,13 +2,12 @@ import type { Relation } from './Relationship';
 import { initialRelation, RESERVED, updateRelation, WARM } from './Relationship';
 import type { Choice, Line, Scene } from './Story';
 import {
-  choiceFor, inviteDeclined, isEnding, reactionFor, sceneFor
+  choiceFor, inviteDeclined, isEnding, reactionFor, sceneFor, studioRecall
 } from './Story';
 
 /**
- * v2 saves the line the player is on, not just the scene. Choices are still the
- * only thing that changes the relationship, so a save can be rebuilt from its
- * history and checked against the stored values.
+ * Choices are the only input to the relationship model. Saves are rebuilt
+ * from their history and checked against the stored values.
  */
 export interface GameState {
   version: number;
@@ -25,9 +24,9 @@ export interface LogEntry {
   text: string;
 }
 
-export const VERSION: number = 2;
-export const CHAPTER_NODES: string[] = ['recording', 'hall', 'studio'];
-const MAX_HISTORY: number = 3;
+export const VERSION: number = 3;
+export const CHAPTER_NODES: string[] = ['recording', 'hall', 'review', 'studio'];
+const MAX_HISTORY: number = CHAPTER_NODES.length;
 const MAX_SAVE_LENGTH: number = 4096;
 
 export function newGame(): GameState {
@@ -63,25 +62,31 @@ function lastChoice(state: GameState): string {
   return state.history[state.history.length - 1];
 }
 
-export function isInReaction(state: GameState): boolean {
-  return state.line >= sceneFor(state.node).lines.length;
+function sceneLines(node: string, history: string[]): Line[] {
+  const lines: Line[] = sceneFor(node).lines;
+  if (node !== 'studio') {
+    return lines;
+  }
+  const final = lines.length - 1;
+  return lines.slice(0, final).concat([studioRecall(history[2]), lines[final]]);
 }
 
 /** All lines reachable at the current node: scene lines plus any reaction. */
 export function linesFor(state: GameState): Line[] {
   const scene: Scene = sceneFor(state.node);
-  if (scene.choices.length === 0 || state.line < scene.lines.length) {
-    return scene.lines;
+  const lines = sceneLines(state.node, state.history);
+  if (scene.choices.length === 0 || state.line < lines.length) {
+    return lines;
   }
   const choice = lastChoice(state);
   const reaction: Line[] = reactionFor(state.node, choice);
   if (reaction.length === 0) {
-    return scene.lines;
+    return lines;
   }
   if (state.node === 'studio' && choice === 'invite' && !allowsVoice(state.ning)) {
-    return scene.lines.concat(reaction, inviteDeclined());
+    return lines.concat(reaction, inviteDeclined());
   }
-  return scene.lines.concat(reaction);
+  return lines.concat(reaction);
 }
 
 export function currentLine(state: GameState): Line {
@@ -92,7 +97,7 @@ export function currentLine(state: GameState): Line {
 
 export function canChoose(state: GameState): boolean {
   const scene: Scene = sceneFor(state.node);
-  return scene.choices.length > 0 && state.line === scene.lines.length - 1;
+  return scene.choices.length > 0 && state.line === sceneLines(state.node, state.history).length - 1;
 }
 
 export function isLastLine(state: GameState): boolean {
@@ -104,6 +109,9 @@ export function nextNode(state: GameState): string {
     return 'hall';
   }
   if (state.node === 'hall') {
+    return 'review';
+  }
+  if (state.node === 'review') {
     return 'studio';
   }
   const choice: string = lastChoice(state);
@@ -125,7 +133,7 @@ export function advance(state: GameState): GameState {
   if (scene.ending || scene.choices.length === 0) {
     return state;
   }
-  if (state.line >= scene.lines.length) {
+  if (state.line >= sceneLines(state.node, state.history).length) {
     return {
       version: VERSION,
       node: nextNode(state),
@@ -139,24 +147,24 @@ export function advance(state: GameState): GameState {
 }
 
 function applyChoice(state: GameState, id: string): GameState {
-  const scene: Scene = sceneFor(state.node);
   const choice: Choice | undefined = choiceFor(state.node, id);
   if (choice === undefined) {
     throw new Error('This choice is unavailable');
   }
   let ning: Relation = state.ning;
   let xu: Relation = state.xu;
-  if (choice.target === 'ning') {
-    ning = updateRelation(state.ning, RESERVED, choice.event).next;
-  } else if (choice.target === 'xu') {
-    xu = updateRelation(state.xu, WARM, choice.event).next;
+  const event = choice.event;
+  if (event !== undefined && choice.target === 'ning') {
+    ning = updateRelation(state.ning, RESERVED, event).next;
+  } else if (event !== undefined && choice.target === 'xu') {
+    xu = updateRelation(state.xu, WARM, event).next;
   }
   const history: string[] = state.history.slice();
   history.push(id);
   return {
     version: VERSION,
     node: state.node,
-    line: scene.lines.length,
+    line: sceneLines(state.node, state.history).length,
     ning: ning,
     xu: xu,
     history: history
@@ -179,15 +187,29 @@ export function endingId(state: GameState): string {
 }
 
 /**
- * Stable audio id for the current line. Scene lines use `<node>_<index>`,
- * reaction lines use `<node>_<choice>_<index>`. Narration has no voice.
+ * Preserve audio IDs even when new material is inserted between old lines.
  */
 export function voiceKey(state: GameState): string {
-  const scene: Scene = sceneFor(state.node);
-  if (state.line < scene.lines.length) {
-    return state.node + '_' + state.line;
+  const baseLength = sceneLines(state.node, state.history).length;
+  const inReaction = state.line >= baseLength;
+  const start = inReaction ? baseLength : 0;
+  const prefix = inReaction ? state.node + '_' + lastChoice(state) : state.node;
+  const lines = linesFor(state);
+  const cue = lines[state.line].cue;
+  if (cue !== undefined) {
+    return prefix + '_new_' + cue;
   }
-  return state.node + '_' + lastChoice(state) + '_' + (state.line - scene.lines.length);
+  return prefix + '_' + originalIndex(lines, start, state.line);
+}
+
+function originalIndex(lines: Line[], start: number, end: number): number {
+  let ordinal = 0;
+  for (let index = start; index < end; index++) {
+    if (lines[index].cue === undefined) {
+      ordinal++;
+    }
+  }
+  return ordinal;
 }
 
 /** Rebuild the reading log from the beginning of the chapter. */
@@ -204,11 +226,16 @@ export function logFor(state: GameState): LogEntry[] {
       }
       return entries;
     }
-    for (let i = 0; i < scene.lines.length; i++) {
-      entries.push({ scene: scene.title, speaker: scene.lines[i].speaker, text: scene.lines[i].text });
+    const base = sceneLines(node, state.history);
+    for (let i = 0; i < base.length; i++) {
+      entries.push({ scene: scene.title, speaker: base[i].speaker, text: base[i].text });
     }
     if (index < state.history.length) {
-      const reaction: Line[] = reactionFor(node, state.history[index]);
+      const id = state.history[index];
+      let reaction: Line[] = reactionFor(node, id);
+      if (node === 'studio' && id === 'invite' && !allowsVoice(state.ning)) {
+        reaction = reaction.concat(inviteDeclined());
+      }
       for (let i = 0; i < reaction.length; i++) {
         entries.push({ scene: scene.title, speaker: reaction[i].speaker, text: reaction[i].text });
       }
@@ -265,20 +292,22 @@ export function decodeSave(raw: string): GameState {
   if (candidate === null || typeof candidate !== 'object') {
     throw new Error('Invalid save format');
   }
-  if (candidate.version === 1) {
-    return migrateV1(candidate);
-  }
-  if (candidate.version !== VERSION || !Array.isArray(candidate.history) ||
-    candidate.history.length > MAX_HISTORY) {
+  const legacy = candidate.version === 1 || candidate.version === 2;
+  if ((!legacy && candidate.version !== VERSION) || !Array.isArray(candidate.history) ||
+    candidate.history.length > (legacy ? 3 : MAX_HISTORY)) {
     throw new Error('Invalid save format');
+  }
+  const history = saveHistory(candidate, legacy);
+  if (candidate.version === 1) {
+    return migrateV1(candidate, history);
   }
   if (typeof candidate.line !== 'number' || candidate.line < 0 ||
     Math.floor(candidate.line) !== candidate.line) {
     throw new Error('Invalid save position');
   }
-  let state: GameState = replayToChoiceEnd(candidate.history);
+  let state: GameState = replayToChoiceEnd(history);
   let guard: number = 0;
-  while (state.node !== candidate.node || state.line !== candidate.line) {
+  while (state.node !== candidate.node || !sameSaveLine(state, candidate.line, legacy)) {
     const next: GameState = advance(state);
     if (next.line === state.line && next.node === state.node) {
       throw new Error('Save position does not match its choice history');
@@ -295,12 +324,41 @@ export function decodeSave(raw: string): GameState {
   return state;
 }
 
-/** Accept v1 saves (scene only) by replaying them to the start of their scene. */
-function migrateV1(candidate: GameState): GameState {
-  if (!Array.isArray(candidate.history) || candidate.history.length > MAX_HISTORY) {
-    throw new Error('Invalid save format');
+function saveHistory(candidate: GameState, legacy: boolean): string[] {
+  if (!legacy) {
+    return candidate.history;
   }
-  const state: GameState = replayToChoiceEnd(candidate.history);
+  const legacyNodes: string[] = ['recording', 'hall', 'studio'];
+  for (let index = 0; index < candidate.history.length; index++) {
+    if (choiceFor(legacyNodes[index], candidate.history[index]) === undefined) {
+      throw new Error('Invalid legacy choice');
+    }
+  }
+  if (candidate.node !== 'studio' && !isOldEnding(candidate.node)) {
+    return candidate.history;
+  }
+  if (candidate.history.length < 2) {
+    throw new Error('Incomplete legacy save history');
+  }
+  // The internal memo does not introduce a relationship event into a v1/v2 route.
+  return candidate.history.slice(0, 2).concat(['keep'], candidate.history.slice(2));
+}
+
+function isOldEnding(node: string): boolean {
+  return node === 'voice' || node === 'statement' || node === 'aired';
+}
+
+function sameSaveLine(state: GameState, line: number, legacy: boolean): boolean {
+  if (!legacy) {
+    return state.line === line;
+  }
+  const lines = linesFor(state);
+  return lines[state.line].cue === undefined && originalIndex(lines, 0, state.line) === line;
+}
+
+/** Accept v1 saves (scene only) by replaying them to the start of their scene. */
+function migrateV1(candidate: GameState, history: string[]): GameState {
+  const state: GameState = replayToChoiceEnd(history);
   const node: string = nextNode(state);
   if (candidate.node !== node) {
     throw new Error('Save does not match its choice history');

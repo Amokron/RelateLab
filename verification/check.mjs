@@ -70,6 +70,7 @@ function play(plan) {
 
 const OPENINGS = ['listen', 'timeline', 'ask'];
 const HALLWAYS = ['honest', 'scope', 'push'];
+const REVIEWS = ['agree', 'keep', 'index'];
 const FINALS = ['air', 'read', 'invite'];
 const portraits = new Map([
   ['neutral', 'neutral'], ['guarded', 'guarded'], ['relieved', 'relieved'],
@@ -113,54 +114,64 @@ assert.deepEqual(['surprised', 'hurt', 'thinking', 'downcast', 'warm'].map(emoti
 console.log('Stage checks passed: 12 asides, actor availability, portrait fallback and emotion symbols.');
 
 const byEnding = { voice: [], statement: [], aired: [] };
+const seen = new Map();
+const routeLengths = [];
 let routes = 0;
 let savePoints = 0;
 
 for (const opening of OPENINGS) {
   for (const hallway of HALLWAYS) {
-    for (const final of FINALS) {
-      routes++;
-      const plan = { recording: opening, hall: hallway, studio: final };
-      const { state, trace } = play(plan);
-      assert.equal(state.history.length, 3);
-      assert.equal(endingId(state), state.node);
-      assert.equal(state.node, nextNode({ ...state, node: 'studio', line: 0 }));
-      byEnding[state.node].push([opening, hallway, final].join('/'));
+    for (const review of REVIEWS) {
+      for (const final of FINALS) {
+        routes++;
+        const plan = { recording: opening, hall: hallway, review, studio: final };
+        const { state, trace } = play(plan);
+        assert.equal(state.history.length, 4);
+        assert.equal(endingId(state), state.node);
+        assert.equal(state.node, nextNode({ ...state, node: 'studio', line: 0 }));
+        byEnding[state.node].push([opening, hallway, review, final].join('/'));
+        routeLengths.push(trace.length);
 
-      for (const step of trace) {
-        const line = currentLine(step);
-        assert.ok(portraits.has(line.expression), 'Invalid expression at ' + voiceKey(step));
-        if (line.speaker !== 'narration') {
-          assert.ok(actorPresent(step.node, step.line, line.speaker), 'Speaker missing at ' + voiceKey(step));
+        for (const step of trace) {
+          const line = currentLine(step);
+          const key = voiceKey(step);
+          assert.ok(portraits.has(line.expression), 'Invalid expression at ' + key);
+          if (line.speaker !== 'narration') {
+            assert.ok(actorPresent(step.node, step.line, line.speaker), 'Speaker missing at ' + key);
+          }
+          assert.equal(seen.get(key) ?? line.text, line.text, 'Voice id reused for different text: ' + key);
+          seen.set(key, line.text);
+          const restored = decodeSave(JSON.stringify(step));
+          assert.deepEqual(restored, step);
+          assert.equal(voiceKey(restored), key);
+          savePoints++;
         }
-        const restored = decodeSave(JSON.stringify(step));
-        assert.deepEqual(restored, step);
-        assert.equal(voiceKey(restored), voiceKey(step));
-        savePoints++;
+        const log = logFor(state);
+        assert.equal(log.length, trace.length);
+        assert.ok(log.every((entry) => entry.text.length > 0));
+        assert.equal(trace.filter((step) => currentLine(step).prop === 'evidence').length, 1);
       }
-      const log = logFor(state);
-      assert.ok(log.length > 20, `log too short: ${log.length}`);
-      assert.ok(log.every((entry) => entry.text.length > 0));
     }
   }
 }
 
 for (const ending of ['voice', 'statement', 'aired']) {
   assert.ok(byEnding[ending].length > 0, `ending ${ending} is unreachable`);
-  console.log('Reachable', ending.padEnd(10), byEnding[ending].length, 'routes:', byEnding[ending].join('  '));
+  console.log('Reachable', ending, byEnding[ending].length, 'routes');
 }
-assert.equal(routes, 27);
-console.log(`All ${routes} routes and ${savePoints} save restore points passed.`);
+assert.equal(routes, 81);
+assert.ok(Math.min(...routeLengths) > 60);
+console.log(`All ${routes} routes and ${savePoints} save restore points passed. Length ${Math.min(...routeLengths)}–${Math.max(...routeLengths)} lines.`);
+console.log(`Voice ids: ${seen.size} unique dialogue and narration lines.`);
 
-// The best ending must require boundary respect, not just high trust.
-assert.ok(byEnding.voice.includes('ask/scope/invite'));
-assert.ok(byEnding.voice.includes('listen/scope/invite'));
-assert.ok(!byEnding.voice.includes('timeline/honest/invite'));
-assert.ok(byEnding.aired.includes('listen/honest/air'));
-console.log('The voice ending needs boundary respect on top of trust.');
+assert.ok(byEnding.voice.includes('ask/scope/keep/invite'));
+assert.ok(byEnding.statement.includes('ask/honest/keep/invite'));
+assert.ok(byEnding.voice.includes('ask/honest/agree/invite'));
+assert.ok(byEnding.aired.includes('listen/honest/keep/air'));
+console.log('With the same opening and final choices, confirming the two-line draft can change the ending.');
 
 // Choices are only accepted exactly where the script opens them.
-const opening = play({ recording: 'ask', hall: 'scope', studio: 'invite' }).trace[0];
+const opening = play({ recording: 'ask', hall: 'scope', review: 'keep', studio: 'invite' }).trace[0];
 assert.throws(() => choose(opening, 'ask'));
 assert.equal(canChoose(opening), false);
 let atFirstChoice = newGame();
@@ -172,32 +183,6 @@ assert.equal(atFirstChoice.line, sceneFor('recording').lines.length - 1);
 const unchanged = JSON.stringify(atFirstChoice);
 assert.throws(() => choose(atFirstChoice, 'air'));
 assert.equal(JSON.stringify(atFirstChoice), unchanged);
-
-// Voice ids are unique per spoken line, and narration never asks for audio.
-const keys = new Set();
-const seen = new Map();
-for (const opening of OPENINGS) {
-  for (const hallway of HALLWAYS) {
-    for (const final of FINALS) {
-      const { trace } = play({ recording: opening, hall: hallway, studio: final });
-      for (const step of trace) {
-        const line = currentLine(step);
-        if (line.speaker === 'narration') {
-          continue;
-        }
-        const key = voiceKey(step);
-        const prior = seen.get(key);
-        if (prior !== undefined) {
-          assert.equal(prior, line.text, `voice id ${key} used for two different lines`);
-        }
-        seen.set(key, line.text);
-        keys.add(key);
-      }
-    }
-  }
-}
-assert.equal(keys.size, seen.size);
-console.log(`Voice ids: ${keys.size} unique lines across every route.`);
 
 // Thresholds must be exact: the voice ending sits one epsilon above the reserved starting point.
 assert.equal(allowsVoice({ trust: 0.256, disclosure: 0, boundary: 0.1535 }), true);
@@ -213,20 +198,20 @@ for (const start of [0, Number.EPSILON, 1 - Number.EPSILON, 1]) {
 console.log('Bounds at 0 / 1 and exact branch thresholds passed.');
 
 // Declining the invite keeps the same reaction but adds two honest lines.
-const studioBase = sceneFor('studio').lines.length;
-const declinedTrace = play({ recording: 'timeline', hall: 'honest', studio: 'invite' }).trace;
+const studioBase = sceneFor('studio').lines.length + 1;
+const declinedTrace = play({ recording: 'timeline', hall: 'honest', review: 'keep', studio: 'invite' }).trace;
 const declinedState = declinedTrace.filter((step) => step.node === 'studio' && step.line >= studioBase).pop();
 const declinedLines = linesFor(declinedState).map((line) => line.text);
 assert.ok(declinedLines.some((text) => text.includes('但不是今晚')));
-const acceptedTrace = play({ recording: 'ask', hall: 'scope', studio: 'invite' }).trace;
+const acceptedTrace = play({ recording: 'ask', hall: 'scope', review: 'keep', studio: 'invite' }).trace;
 const acceptedState = acceptedTrace.filter((step) => step.node === 'studio' && step.line >= studioBase).pop();
 assert.ok(!linesFor(acceptedState).some((line) => line.text.includes('但不是今晚')));
 console.log('Invite reaction reflects whether she trusts the player enough to speak.');
 
 // Malformed and forged saves are rejected.
-const forged = play({ recording: 'listen', hall: 'honest', studio: 'air' }).state;
+const forged = play({ recording: 'listen', hall: 'honest', review: 'keep', studio: 'air' }).state;
 for (const raw of ['{', 'null', '{}',
-  JSON.stringify({ ...forged, version: 3 }),
+  JSON.stringify({ ...forged, version: 99 }),
   JSON.stringify({ ...forged, node: 'voice' }),
   JSON.stringify({ ...forged, line: 999 }),
   JSON.stringify({ ...forged, ning: { trust: 1, disclosure: 0, boundary: 1 } }),
@@ -247,7 +232,15 @@ const legacy = JSON.stringify({
   history: ['ask', 'scope']
 });
 const migrated = decodeSave(legacy);
-assert.equal(migrated.version, 2);
+assert.equal(migrated.version, 3);
 assert.equal(migrated.node, 'studio');
 assert.equal(migrated.line, 0);
-console.log('v1 save migrated to v2 at', migrated.node, 'line', migrated.line);
+assert.deepEqual(migrated.history, ['ask', 'scope', 'keep']);
+const sameLine = acceptedTrace.find((step) => step.node === 'studio' && voiceKey(step) === 'studio_3');
+const legacyV2 = { ...sameLine, version: 2, line: 3, history: ['ask', 'scope'] };
+assert.deepEqual(decodeSave(JSON.stringify(legacyV2)), sameLine);
+const oldReaction = acceptedTrace.find((step) => voiceKey(step) === 'studio_invite_2');
+assert.deepEqual(decodeSave(JSON.stringify({
+  ...oldReaction, version: 2, line: 8, history: ['ask', 'scope', 'invite']
+})), oldReaction);
+console.log('v1 scene and v2 dialogue / reaction saved positions migrated to v3.');
