@@ -544,6 +544,7 @@ struct Index {
       .width('100%').height('100%')
     }
     .width('100%').height('100%').backgroundColor(INK)
+    .constraintSize({ maxWidth: 560 })
     .onClick((): void => { this.tapNext(); })
   }
 
