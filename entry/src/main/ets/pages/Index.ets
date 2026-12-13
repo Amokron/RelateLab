@@ -1,18 +1,21 @@
 import { common } from '@kit.AbilityKit';
+import { StageActor } from '../components/StageActor';
 import { AudioDirector } from '../game/Audio';
+import type { CharacterNotes, Expression } from '../game/Performance';
+import { actorPresent, expressionAsset, notesFor } from '../game/Performance';
 import type { GameState, LogEntry } from '../game/Game';
 import {
   advance, canChoose, choose, currentLine, isLastLine, logFor, newGame, voiceKey
 } from '../game/Game';
 import { SaveSlot } from '../game/SaveSlot';
 import type { Choice, Line } from '../game/Story';
-import { endingTitle, isEnding, sceneFor } from '../game/Story';
+import { asideAt, endingTitle, isEnding, sceneFor } from '../game/Story';
 
 const INK: string = '#0D191E';
 const PAPER: string = '#F4EADE';
 const ACCENT: string = '#E7B27C';
 const DIM: string = '#9FACA8';
-const PANEL: string = '#1A2B31';
+const BUBBLE: string = '#F215252B';
 const PANEL_DEEP: string = '#122026';
 
 @Entry
@@ -29,9 +32,17 @@ struct Index {
   @State private muted: boolean = false;
   @State private showLog: boolean = false;
   @State private showEnding: boolean = false;
-  @State private xuExpr: string = 'neutral';
-  @State private ningExpr: string = 'neutral';
+  @State private xuExpr: Expression = 'neutral';
+  @State private ningExpr: Expression = 'neutral';
   @State private speaking: string = '';
+  @State private focusActor: string = '';
+  @State private artFiles: string[] = [];
+  @State private asideActor: string = '';
+  @State private asideText: string = '';
+  @State private roleActor: string = '';
+  @State private showSettings: boolean = false;
+  private focusTimer: number = -1;
+  private asideCounts: Map<string, number> = new Map<string, number>();
   @State private bgFront: string = 'studio';
   @State private bgBack: string = 'studio';
   @State private bgOpacity: number = 1;
@@ -51,18 +62,21 @@ struct Index {
   onPageShow(): void {
     if (this.screen === 'chapter' && this.audio !== undefined) {
       this.audio.resumeAmbience();
+      this.resumeReading();
     }
   }
 
   onPageHide(): void {
     this.clearTimers();
     if (this.audio !== undefined) {
+      this.audio.stopVoice();
       this.audio.pauseAmbience();
     }
   }
 
   aboutToDisappear(): void {
     this.clearTimers();
+    this.clearFocus();
     if (this.audio !== undefined) {
       this.audio.stopAll();
     }
@@ -71,20 +85,38 @@ struct Index {
   private async boot(): Promise<void> {
     const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     this.audio = new AudioDirector(context);
+    this.readArtFiles(context);
     try {
       this.slot = await SaveSlot.open(context);
-      this.ready = true;
-      const saved = await this.slot.load();
+    } catch (error) {
+      this.notice = '本地存档暂时不可用，本轮进度不会被保存。';
+    }
+    if (this.slot !== undefined) {
+      await this.restoreHomeState(this.slot);
+    }
+    this.ready = true;
+    this.busy = false;
+  }
+
+  private async restoreHomeState(slot: SaveSlot): Promise<void> {
+    try {
+      const saved = await slot.load();
       if (saved !== undefined) {
         this.progress = saved;
         this.hasSave = true;
       }
-      this.endings = await this.slot.endings();
     } catch (error) {
-      this.notice = '本地存档暂时不可用，本轮进度不会被保存。';
-      this.ready = true;
+      this.notice = '上次存档无法读取，可以重新开始。';
     }
-    this.busy = false;
+    await this.refreshCollection();
+  }
+
+  private async readArtFiles(context: common.UIAbilityContext): Promise<void> {
+    try {
+      this.artFiles = await context.resourceManager.getRawFileList('');
+    } catch (error) {
+      // Bundled neutral / guarded / relieved portraits remain the fallback.
+    }
   }
 
   private async persist(): Promise<void> {
@@ -101,6 +133,7 @@ struct Index {
   }
 
   private begin(): void {
+    this.asideCounts.clear();
     this.progress = newGame();
     this.hasSave = true;
     this.notice = '';
@@ -125,6 +158,13 @@ struct Index {
     this.screen = 'chapter';
     this.showEnding = false;
     this.showLog = false;
+    this.showSettings = false;
+    this.roleActor = '';
+    this.asideActor = '';
+    this.asideText = '';
+    this.xuExpr = 'neutral';
+    this.ningExpr = 'neutral';
+    this.clearFocus();
     this.notice = '';
     this.syncBackground();
     this.syncLine();
@@ -138,6 +178,11 @@ struct Index {
     this.screen = 'home';
     this.showEnding = false;
     this.showLog = false;
+    this.showSettings = false;
+    this.roleActor = '';
+    this.asideActor = '';
+    this.asideText = '';
+    this.clearFocus();
     if (this.audio !== undefined) {
       this.audio.stopVoice();
       this.audio.pauseAmbience();
@@ -179,6 +224,7 @@ struct Index {
       this.ningExpr = line.expression;
     }
     this.speaking = line.speaker === 'narration' ? '' : line.speaker;
+    this.focusOn(this.speaking);
     this.revealed = 0;
     this.startReveal(line.text.length);
     if (this.audio !== undefined) {
@@ -241,7 +287,8 @@ struct Index {
 
   private scheduleAuto(): void {
     this.clearAutoTimer();
-    if (!this.auto || this.showLog || this.showEnding) {
+    if (!this.auto || this.showLog || this.showEnding || this.showSettings ||
+      this.roleActor !== '' || this.asideActor !== '' || canChoose(this.progress)) {
       return;
     }
     this.autoTimer = setTimeout((): void => {
@@ -251,7 +298,11 @@ struct Index {
   }
 
   private tapNext(): void {
-    if (this.screen !== 'chapter' || this.showLog || this.showEnding) {
+    if (this.asideActor !== '') {
+      this.closeAside();
+      return;
+    }
+    if (this.screen !== 'chapter' || this.showLog || this.showEnding || this.showSettings || this.roleActor !== '') {
       return;
     }
     if (this.busy) {
@@ -285,7 +336,7 @@ struct Index {
   }
 
   private pick(id: string): void {
-    if (!canChoose(this.progress)) {
+    if (!this.showChoices() || this.busy || this.showLog || this.showSettings || this.roleActor !== '') {
       return;
     }
     this.clearAutoTimer();
@@ -305,6 +356,123 @@ struct Index {
     if (this.audio !== undefined) {
       this.audio.stopVoice();
     }
+  }
+
+  private clearFocusTimer(): void {
+    if (this.focusTimer !== -1) {
+      clearTimeout(this.focusTimer);
+      this.focusTimer = -1;
+    }
+  }
+
+  private clearFocus(): void {
+    this.clearFocusTimer();
+    this.focusActor = '';
+  }
+
+  private focusOn(actor: string): void {
+    this.clearFocusTimer();
+    if (actor === '' || this.focusActor === '' || actor === this.focusActor) {
+      this.focusActor = actor;
+      return;
+    }
+    this.focusActor = '';
+    this.focusTimer = setTimeout((): void => {
+      this.focusTimer = -1;
+      this.focusActor = actor;
+    }, 60);
+  }
+
+  private canInspect(actor: string): boolean {
+    return this.screen === 'chapter' && !this.busy && !this.showLog && !this.showSettings &&
+      this.roleActor === '' && !this.showEnding &&
+      actorPresent(this.progress.node, this.progress.line, actor);
+  }
+
+  private openAside(actor: string): boolean {
+    if (!this.canInspect(actor) || this.asideActor !== '') {
+      return false;
+    }
+    this.clearTimers();
+    const id = this.progress.node + '/' + actor;
+    const used = this.asideCounts.get(id) ?? 0;
+    this.asideText = asideAt(this.progress.node, actor, used);
+    this.asideActor = actor;
+    if (this.asideText !== '……') {
+      this.asideCounts.set(id, used + 1);
+    }
+    this.focusOn(actor);
+    if (this.audio !== undefined) {
+      this.audio.stopVoice();
+    }
+    return true;
+  }
+
+  private closeAside(): void {
+    this.asideActor = '';
+    this.asideText = '';
+    this.focusOn(this.speaking);
+    this.resumeReading();
+  }
+
+  private openRole(actor: string): void {
+    if (!this.canInspect(actor) || this.asideActor !== '') {
+      return;
+    }
+    this.clearTimers();
+    this.roleActor = actor;
+  }
+
+  private openLog(): void {
+    this.clearTimers();
+    this.logItems = logFor(this.progress);
+    this.showLog = true;
+  }
+
+  private openSettings(): void {
+    this.clearTimers();
+    this.showSettings = true;
+  }
+
+  private closeDetail(): void {
+    this.roleActor = '';
+    this.showSettings = false;
+    this.resumeReading();
+  }
+
+  private resumeReading(): void {
+    if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
+      this.showSettings || this.roleActor !== '' || this.asideActor !== '') {
+      return;
+    }
+    const length = currentLine(this.progress).text.length;
+    if (this.revealed < length && this.typeTimer === -1) {
+      this.startReveal(length);
+    } else if (this.revealed >= length) {
+      this.scheduleAuto();
+    }
+  }
+
+  private showChoices(): boolean {
+    return this.asideActor === '' && canChoose(this.progress) &&
+      this.revealed >= currentLine(this.progress).text.length;
+  }
+
+  onBackPress(): boolean {
+    if (this.screen !== 'chapter') {
+      return false;
+    }
+    if (this.asideActor !== '') {
+      this.closeAside();
+    } else if (this.showSettings || this.roleActor !== '') {
+      this.closeDetail();
+    } else if (this.showLog) {
+      this.showLog = false;
+      this.resumeReading();
+    } else {
+      this.goHome();
+    }
+    return true;
   }
 
   private speakerName(speaker: string): string {
@@ -373,27 +541,7 @@ struct Index {
         Text(this.chapterCaption()).fontSize(11).fontColor(DIM)
       }
       Blank()
-      Row({ space: 8 }) {
-        Text(this.muted ? '静音' : '声音')
-          .fontSize(13).fontColor(this.muted ? ACCENT : PAPER).opacity(0.9)
-          .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-          .borderRadius(10).backgroundColor('#6612262B')
-          .onClick((): void => {
-            this.muted = !this.muted;
-            if (this.audio !== undefined) {
-              this.audio.setMuted(this.muted);
-            }
-          })
-        Text('记录')
-          .fontSize(13).fontColor(PAPER).opacity(0.9)
-          .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-          .borderRadius(10).backgroundColor('#6612262B')
-          .onClick((): void => {
-            this.logItems = logFor(this.progress);
-            this.showLog = true;
-            this.clearAutoTimer();
-          })
-      }
+      Blank().width(60)
     }
     .width('100%')
     .padding({ left: 18, right: 18, top: 14, bottom: 6 })
@@ -403,129 +551,163 @@ struct Index {
   private Stage() {
     Stack({ alignContent: Alignment.Bottom }) {
       Image($rawfile(this.bgBack + '.jpg'))
-        .width('100%').height('100%').objectFit(ImageFit.Cover)
+        .width('100%').height('100%').objectFit(ImageFit.Cover).hitTestBehavior(HitTestMode.None)
       Image($rawfile(this.bgFront + '.jpg'))
-        .width('100%').height('100%').objectFit(ImageFit.Cover).opacity(this.bgOpacity)
+        .width('100%').height('100%').objectFit(ImageFit.Cover)
+        .opacity(this.bgOpacity).hitTestBehavior(HitTestMode.None)
       Column()
         .width('100%').height('100%')
         .linearGradient({ direction: GradientDirection.Bottom, colors: [
           ['#33101D22', 0], ['#55101D22', 0.34], ['#E6101D22', 0.72], ['#FF0D191E', 1]
         ] })
+        .hitTestBehavior(HitTestMode.None)
+      // A sibling below the actor hit regions. Actor gestures never bubble into the advance handler.
+      Column()
+        .width('100%').height('100%')
+        .id('stage-advance')
+        .onClick((): void => { this.tapNext(); })
       Row() {
-        Stack({ alignContent: Alignment.Bottom }) {
-          Image($rawfile('xu_' + this.xuExpr + '.png'))
-            .width('100%').height('100%').objectFit(ImageFit.Cover)
-            .opacity(this.speaking === 'xu' || this.speaking === '' ? 1 : 0.45)
-            .translate({ y: this.speaking === 'xu' ? -10 : 0 })
-            .animation({ duration: 220, curve: Curve.EaseOut })
-            .transition(TransitionEffect.OPACITY.animation({ duration: 180 }))
+        if (actorPresent(this.progress.node, this.progress.line, 'xu')) {
+          StageActor({
+            actor: 'xu',
+            label: '许舟',
+            portrait: expressionAsset('xu', this.xuExpr, this.artFiles),
+            expression: this.xuExpr,
+            focused: this.focusActor === 'xu',
+            listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'xu',
+            onTap: () => this.openAside('xu'),
+            onHold: () => this.openRole('xu')
+          })
+        } else {
+          Blank().width('50%').height('100%').hitTestBehavior(HitTestMode.None)
         }
-        .width('50%').height('100%').clip(true)
-
-        Stack({ alignContent: Alignment.Bottom }) {
-          Image($rawfile('ning_' + this.ningExpr + '.png'))
-            .width('100%').height('100%').objectFit(ImageFit.Cover)
-            .opacity(this.speaking === 'ning' || this.speaking === '' ? 1 : 0.45)
-            .translate({ y: this.speaking === 'ning' ? -10 : 0 })
-            .animation({ duration: 220, curve: Curve.EaseOut })
-            .transition(TransitionEffect.OPACITY.animation({ duration: 180 }))
+        if (actorPresent(this.progress.node, this.progress.line, 'ning')) {
+          StageActor({
+            actor: 'ning',
+            label: '林宁',
+            portrait: expressionAsset('ning', this.ningExpr, this.artFiles),
+            expression: this.ningExpr,
+            focused: this.focusActor === 'ning',
+            listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'ning',
+            onTap: () => this.openAside('ning'),
+            onHold: () => this.openRole('ning')
+          })
+        } else {
+          Blank().width('50%').height('100%').hitTestBehavior(HitTestMode.None)
         }
-        .width('50%').height('100%').clip(true)
       }
       .width('100%').height('82%').alignItems(VerticalAlign.Bottom)
+      .hitTestBehavior(HitTestMode.None)
     }
-    .width('100%').height('100%')
+    .width('100%').height('100%').hitTestBehavior(HitTestMode.None)
+  }
+
+  private bubbleSpeaker(): string {
+    return this.asideActor !== '' ? this.asideActor : this.speaking;
   }
 
   @Builder
-  private DialogueCard() {
-    Column({ space: 0 }) {
-      if (canChoose(this.progress)) {
-        Row({ space: 7 }) {
-          Column().width(3).height(13).borderRadius(2).backgroundColor(ACCENT)
-          Text('你的决定').fontSize(14).fontColor(ACCENT).letterSpacing(1)
-        }
-        .width('100%').height(20)
-
-        Column({ space: 8 }) {
-          ForEach(sceneFor(this.progress.node).choices, (choice: Choice, index: number) => {
-            Row({ space: 12 }) {
-              Text(index < 9 ? '0' + (index + 1).toString() : (index + 1).toString())
-                .fontSize(11).fontColor(ACCENT).opacity(0.85).width(18)
-              Column({ space: 2 }) {
-                Text(choice.label).fontSize(15).fontColor(PAPER).width('100%')
-                Text(choice.hint).fontSize(11).fontColor(DIM).width('100%')
-              }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-              Text('›').fontSize(18).fontColor(ACCENT).opacity(0.8)
-            }
-            .width('100%')
-            .padding({ left: 14, right: 12, top: 9, bottom: 9 })
-            .backgroundColor('#1B2F35')
-            .borderRadius(13)
-            .border({ width: 1, color: '#2E4B555A' })
-            .onClick((): void => { this.pick(choice.id); })
-          }, (choice: Choice) => choice.id)
-        }
-        .width('100%').margin({ top: 6 })
-      } else {
+  private Bubble() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (this.bubbleSpeaker() !== '') {
         Row() {
-          if (currentLine(this.progress).speaker === 'narration') {
-            Text('旁白').fontSize(11).fontColor(DIM).letterSpacing(2)
-          } else {
-            Row({ space: 7 }) {
-              Column().width(3).height(13).borderRadius(2).backgroundColor(ACCENT)
-              Text(this.speakerName(currentLine(this.progress).speaker))
-                .fontSize(14).fontColor(ACCENT).letterSpacing(1)
-            }
-          }
-          Blank()
-          if (this.auto) {
-            Text('自动').fontSize(10).fontColor(ACCENT).opacity(0.85)
-          }
+          Column().width(16).height(16)
+            .backgroundColor(BUBBLE)
+            .border({ width: { left: 1, top: 1 }, color: '#33E7B27C' })
+            .rotate({ angle: 45 })
         }
-        .width('100%').height(20)
+        .width('100%').height(16)
+        .justifyContent(this.bubbleSpeaker() === 'ning' ? FlexAlign.End : FlexAlign.Start)
+        .padding({ left: 44, right: 44 })
+        .hitTestBehavior(HitTestMode.None)
+      }
 
+      Column() {
         Scroll() {
-          Text(this.visibleText(currentLine(this.progress)))
-            .fontSize(17).lineHeight(30).fontColor(PAPER)
+          Text(this.asideActor === '' ? this.visibleText(currentLine(this.progress)) : this.asideText)
+            .fontSize(this.bubbleSpeaker() === '' ? 16 : 17)
+            .lineHeight(this.bubbleSpeaker() === '' ? 27 : 30)
             .letterSpacing(0.4)
-            .width('100%')
-            .textAlign(TextAlign.Start)
+            .fontColor(this.bubbleSpeaker() === '' ? '#C9D2CE' : PAPER)
+            .width('100%').textAlign(TextAlign.Start)
         }
-        .width('100%').height(140)
-        .scrollBar(BarState.Off)
+        .width('100%').constraintSize({ maxHeight: this.bubbleSpeaker() === '' ? 81 : 120 })
+        .scrollBar(BarState.Auto)
         .align(Alignment.TopStart)
-        .margin({ top: 8 })
+      }
+      .width('100%').constraintSize({ maxHeight: 208 })
+      .padding({ top: 18, left: 22, right: 22, bottom: 16 })
+      .backgroundColor(BUBBLE)
+      .borderRadius(22)
+      .border({ width: { top: 1 }, color: '#33E7B27C' })
+      .margin({ top: 8 })
+      .onClick((): void => { this.tapNext(); })
 
+      if (this.bubbleSpeaker() !== '') {
         Row() {
-          Text(this.auto ? '自动播放中' : '轻点空白处继续')
-            .fontSize(11).fontColor(DIM).opacity(0.85)
-          Blank()
-          if (this.auto) {
-            Text('停止').fontSize(11).fontColor(ACCENT)
-              .onClick((): void => {
-                this.auto = false;
-                this.clearAutoTimer();
-              })
-          } else {
-            Text('自动').fontSize(11).fontColor(ACCENT)
-              .onClick((): void => {
-                this.auto = true;
-                if (this.revealed >= currentLine(this.progress).text.length) {
-                  this.scheduleAuto();
-                }
-              })
-          }
+          Text(this.speakerName(this.bubbleSpeaker()))
+            .fontSize(13).fontWeight(FontWeight.Medium).fontColor('#261B14')
+            .padding({ top: 4, bottom: 4, left: 10, right: 10 })
+            .backgroundColor(ACCENT).borderRadius(13)
         }
-        .width('100%').margin({ top: 4 })
+        .width('100%')
+        .justifyContent(this.bubbleSpeaker() === 'ning' ? FlexAlign.End : FlexAlign.Start)
+        .padding({ left: 69, right: 69 }).margin({ top: -14 })
+        .hitTestBehavior(HitTestMode.None)
       }
     }
-    .width('100%').height(236)
-    .padding({ left: 22, right: 22, top: 14, bottom: 14 })
-    .backgroundColor('#F715252B')
-    .borderRadius({ topLeft: 24, topRight: 24 })
-    .border({ width: { top: 1 }, color: '#33E7B27C' })
-    .shadow({ radius: 22, color: '#66000000', offsetY: -6 })
+    .width('100%')
+    .id('dialogue-bubble')
+    .hitTestBehavior(HitTestMode.None)
+    .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 12 }))
+      .animation({ duration: 200, curve: Curve.EaseOut }))
+  }
+
+  @Builder
+  private ActionCards() {
+    Column({ space: 5 }) {
+      Text('你的决定').fontSize(12).fontColor(ACCENT).width('100%').padding({ left: 3 })
+      ForEach(sceneFor(this.progress.node).choices, (choice: Choice, index: number) => {
+        Row({ space: 10 }) {
+          Column().width(3).height(24).borderRadius(2).backgroundColor(ACCENT)
+          Column({ space: 2 }) {
+            Text(choice.label).fontSize(15).fontWeight(FontWeight.Medium).fontColor(PAPER).width('100%')
+            Text(choice.hint).fontSize(11).fontColor('#B8C4BF').width('100%')
+          }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+          Text('›').fontSize(18).fontColor(ACCENT)
+        }
+        .width('100%').constraintSize({ minHeight: 45 })
+        .padding({ left: 12, right: 11, top: 5, bottom: 5 })
+        .backgroundColor('#F2203339')
+        .borderRadius(12)
+        .border({ width: 1, color: '#43817B6D' })
+        .id('choice-' + choice.id)
+        .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 10 }))
+          .animation({ duration: 180, delay: index * 40, curve: Curve.EaseOut }))
+        .onClick((): void => { this.pick(choice.id); })
+      }, (choice: Choice) => choice.id)
+    }
+    .width('100%').padding({ bottom: 8 })
+    .hitTestBehavior(HitTestMode.None)
+  }
+
+  @Builder
+  private DialogueControls() {
+    Row({ space: 10 }) {
+      Text(this.asideActor !== '' ? '轻点返回对白' :
+        (this.showChoices() ? '选择一个行动' : (this.auto ? '自动播放中' : '轻点继续')))
+        .fontSize(11).fontColor('#BFCAC4')
+        .height('100%').id('dialogue-next')
+        .onClick((): void => { this.tapNext(); })
+      Blank()
+      Text('记录').fontSize(11).fontColor(ACCENT).height('100%')
+        .padding({ left: 6, right: 6 }).onClick((): void => { this.openLog(); })
+      Text('·').fontSize(11).fontColor(DIM).hitTestBehavior(HitTestMode.None)
+      Text('设置').fontSize(11).fontColor(ACCENT).height('100%')
+        .padding({ left: 6, right: 6 }).onClick((): void => { this.openSettings(); })
+    }
+    .width('100%').height(48).padding({ left: 4, right: 4 })
+    .backgroundColor(INK)
   }
 
   @Builder
@@ -534,18 +716,99 @@ struct Index {
       this.Stage()
       Column() {
         this.TopBar()
-        Blank()
+        Blank().hitTestBehavior(HitTestMode.None)
         if (this.notice.length > 0) {
           Text(this.notice).fontSize(12).fontColor(ACCENT)
-            .padding({ left: 18, right: 18, bottom: 8 })
+            .padding({ left: 16, right: 16, bottom: 6 })
         }
-        this.DialogueCard()
+        Column() {
+          if (this.showChoices()) {
+            this.ActionCards()
+          }
+          ForEach([this.asideActor !== '' ? 'aside-' + this.asideActor : voiceKey(this.progress)], () => {
+            this.Bubble()
+          }, (key: string) => key)
+          this.DialogueControls()
+        }
+        .width('100%').padding({ left: 16, right: 16 })
+        .hitTestBehavior(HitTestMode.None)
       }
-      .width('100%').height('100%')
+      .width('100%').height('100%').hitTestBehavior(HitTestMode.None)
+
+      if (this.asideActor !== '') {
+        Column()
+          .width('100%').height('100%').id('dismiss-aside')
+          .hitTestBehavior(HitTestMode.Block)
+          .onClick((): void => { this.closeAside(); })
+      }
     }
     .width('100%').height('100%').backgroundColor(INK)
     .constraintSize({ maxWidth: 560 })
-    .onClick((): void => { this.tapNext(); })
+  }
+
+  @Builder
+  private SheetButton(label: string, action: () => void) {
+    Button(label, { type: ButtonType.Normal })
+      .width('100%').height(43).borderRadius(9)
+      .fontSize(14).fontColor(PAPER).backgroundColor('#284047')
+      .onClick(action)
+  }
+
+  @Builder
+  private RoleSection(label: string, text: string) {
+    Column({ space: 5 }) {
+      Text(label).fontSize(12).fontColor(ACCENT).width('100%')
+      Text(text).fontSize(15).lineHeight(24).fontColor(PAPER).width('100%')
+    }
+    .width('100%')
+  }
+
+  private characterNotes(): CharacterNotes {
+    return notesFor(this.progress.node, this.progress.line, this.roleActor);
+  }
+
+  @Builder
+  private DetailSheet() {
+    Column() {
+      Blank().layoutWeight(1).width('100%')
+        .onClick((): void => { this.closeDetail(); })
+      Column({ space: 12 }) {
+        Row() {
+          Text(this.showSettings ? '播放设置' : this.speakerName(this.roleActor))
+            .fontSize(21).fontWeight(FontWeight.Medium).fontColor(PAPER)
+          Blank()
+          Button('关闭', { type: ButtonType.Normal }).fontSize(13).fontColor(ACCENT)
+            .height(36).backgroundColor('#0015252B')
+            .onClick((): void => { this.closeDetail(); })
+        }.width('100%')
+        if (this.showSettings) {
+          this.SheetButton(this.auto ? '关闭自动播放' : '开启自动播放', (): void => {
+            this.auto = !this.auto;
+          })
+          this.SheetButton(this.muted ? '开启声音' : '静音', (): void => {
+            this.muted = !this.muted;
+            if (this.audio !== undefined) {
+              this.audio.setMuted(this.muted);
+            }
+          })
+        } else {
+          Scroll() {
+            Column({ space: 14 }) {
+              this.RoleSection('此刻想要什么', this.characterNotes().goal)
+              this.RoleSection('不能接受什么', this.characterNotes().boundary)
+              this.RoleSection('何时会改变做法', this.characterNotes().reconsider)
+            }.width('100%')
+          }.width('100%').layoutWeight(1).scrollBar(BarState.Auto).align(Alignment.TopStart)
+        }
+      }
+      .width('100%').height(this.showSettings ? 190 : '50%').constraintSize({ maxWidth: 560 })
+      .padding({ left: 22, right: 22, top: 15, bottom: 24 })
+      .backgroundColor(PANEL_DEEP).borderRadius({ topLeft: 22, topRight: 22 })
+      .border({ width: { top: 1 }, color: '#33E7B27C' })
+      .transition(TransitionEffect.OPACITY.animation({ duration: 200 }))
+    }
+    .width('100%').height('100%')
+    .backgroundColor('#99091519')
   }
 
   @Builder
@@ -556,7 +819,10 @@ struct Index {
         Blank()
         Text('关闭').fontSize(13).fontColor(ACCENT)
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-          .onClick((): void => { this.showLog = false; })
+          .onClick((): void => {
+            this.showLog = false;
+            this.resumeReading();
+          })
       }
       .width('100%').padding({ left: 20, right: 12, top: 16, bottom: 10 })
 
@@ -621,34 +887,30 @@ struct Index {
   }
 
   @Builder
-  private HomeArt() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Image($rawfile('studio.jpg')).width('100%').height('100%').objectFit(ImageFit.Cover)
-      Column()
-        .width('100%').height('100%')
-        .linearGradient({ direction: GradientDirection.Bottom, colors: [
-          ['#66101D22', 0], ['#CC0D191E', 0.45], ['#FF0D191E', 0.78]
-        ] })
-      Column({ space: 0 }) {
-        Text('RELATELAB').fontSize(11).fontColor(ACCENT).letterSpacing(5)
-        Text('停播前一小时').fontSize(40).fontWeight(FontWeight.Bold).fontColor(PAPER)
-          .margin({ top: 12 })
-        Column().width(34).height(1).backgroundColor('#88E7B27C').margin({ top: 18, bottom: 18 })
-        Text('最后一次直播还没开始。一盘旧录音，让你重新决定今晚该留下些什么。')
-          .fontSize(14).lineHeight(24).fontColor(DIM)
-      }
-      .width('100%').padding({ left: 26, right: 26 })
-      .margin({ bottom: 34 })
+  private HomeTitle() {
+    Column({ space: 0 }) {
+      Text('RELATELAB').fontSize(11).fontColor(ACCENT).letterSpacing(5)
+      Text('停播前一小时').fontSize(40).fontWeight(FontWeight.Bold).fontColor(PAPER)
+        .margin({ top: 12 })
+      Column().width(34).height(1).backgroundColor('#88E7B27C').margin({ top: 18, bottom: 18 })
+      Text('最后一次直播还没开始。一盘旧录音，让你重新决定今晚该留下些什么。')
+        .fontSize(14).lineHeight(24).fontColor(DIM)
+        .textAlign(TextAlign.Center)
     }
-    .width('100%').height('100%')
-    .backgroundColor(INK)
+    .width('100%').margin({ bottom: 13 })
   }
 
   @Builder
   private Home() {
     Stack({ alignContent: Alignment.Bottom }) {
-      this.HomeArt()
+      Image($rawfile('studio.jpg')).width('100%').height('100%').objectFit(ImageFit.Cover)
+      Column()
+        .width('100%').height('100%')
+        .linearGradient({ direction: GradientDirection.Bottom, colors: [
+          ['#22101D22', 0], ['#990D191E', 0.40], ['#FF0D191E', 0.86]
+        ] })
       Column({ space: 10 }) {
+        this.HomeTitle()
         if (this.hasSave) {
           Button('继续收听', { type: ButtonType.Normal })
             .width('100%').height(50).borderRadius(15)
@@ -689,6 +951,9 @@ struct Index {
       }
       if (this.showLog) {
         this.LogSheet()
+      }
+      if (this.roleActor !== '' || this.showSettings) {
+        this.DetailSheet()
       }
       if (this.showEnding) {
         Column() {

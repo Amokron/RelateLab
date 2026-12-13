@@ -29,7 +29,7 @@ export class SaveSlot {
 
   async save(state: GameState): Promise<void> {
     const hadPrevious = await this.preferences.has(SLOT_KEY);
-    const previous = await this.preferences.get(SLOT_KEY, '');
+    const previous = hadPrevious ? await this.preferences.get(SLOT_KEY, '') : '';
     await this.preferences.put(SLOT_KEY, encodeSave(state));
     try {
       await this.preferences.flush();
@@ -44,6 +44,9 @@ export class SaveSlot {
   }
 
   async endings(): Promise<string[]> {
+    if (!await this.preferences.has(ENDINGS_KEY)) {
+      return [];
+    }
     const raw = await this.preferences.get(ENDINGS_KEY, '');
     if (typeof raw !== 'string' || raw.length === 0) {
       return [];

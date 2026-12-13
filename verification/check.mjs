@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
 
 // Run the same pure ArkTS modules used by the HAP. DevEco compiles the ArkUI and Ability modules.
@@ -28,7 +28,9 @@ const {
   advance, allowsVoice, canChoose, choose, currentLine, decodeSave, endingId,
   isLastLine, linesFor, logFor, newGame, nextNode, voiceKey
 } = await import('../entry/src/main/ets/game/Game.ets');
-const { sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
+const { ASIDES, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
+const { actorPresent, emotionSymbol, expressionAsset, notesFor } =
+  await import('../entry/src/main/ets/game/Performance.ets');
 const reference = JSON.parse(readFileSync(new URL('./python-reference.json', import.meta.url), 'utf8'));
 
 for (const { personality, event, expected } of reference) {
@@ -69,6 +71,47 @@ function play(plan) {
 const OPENINGS = ['listen', 'timeline', 'ask'];
 const HALLWAYS = ['honest', 'scope', 'push'];
 const FINALS = ['air', 'read', 'invite'];
+const portraits = new Map([
+  ['neutral', 'neutral'], ['guarded', 'guarded'], ['relieved', 'relieved'],
+  ['surprised', 'guarded'], ['hurt', 'guarded'], ['thinking', 'neutral'],
+  ['warm', 'relieved'], ['downcast', 'guarded']
+]);
+const asideLines = new Set();
+for (const node of ['recording', 'hall', 'studio']) {
+  for (const speaker of ['xu', 'ning']) {
+    assert.equal(ASIDES.filter((entry) => entry.node === node && entry.speaker === speaker).length, 1);
+    for (const index of [0, 1]) {
+      const text = asideAt(node, speaker, index);
+      assert.notEqual(text, '……');
+      asideLines.add(text);
+    }
+    assert.equal(asideAt(node, speaker, 2), '……');
+  }
+}
+assert.equal(asideLines.size, 12);
+assert.equal(asideAt('voice', 'xu', 0), '……');
+assert.equal(actorPresent('recording', 1, 'xu'), false);
+assert.equal(actorPresent('recording', 2, 'xu'), true);
+assert.equal(actorPresent('recording', 2, 'ning'), false);
+assert.equal(actorPresent('hall', 0, 'xu'), false);
+assert.equal(actorPresent('hall', 0, 'ning'), true);
+assert.equal(actorPresent('studio', 0, 'xu'), true);
+assert.equal(actorPresent('studio', 0, 'ning'), true);
+assert.ok(!notesFor('hall', 0, 'ning').boundary.includes('后半段'));
+assert.ok(notesFor('hall', 3, 'ning').boundary.includes('后半段'));
+for (const speaker of ['xu', 'ning']) {
+  for (const [expression, fallback] of portraits) {
+    const expected = speaker + '_' + fallback + '.png';
+    assert.equal(expressionAsset(speaker, expression, []), expected);
+    assert.ok(existsSync(new URL('../entry/src/main/resources/rawfile/' + expected, import.meta.url)));
+    const added = speaker + '_' + expression + '.png';
+    assert.equal(expressionAsset(speaker, expression, [added]), added);
+  }
+}
+assert.deepEqual(['surprised', 'hurt', 'thinking', 'downcast', 'warm'].map(emotionSymbol),
+  ['!', '?', '…', '↓', '']);
+console.log('Stage checks passed: 12 asides, actor availability, portrait fallback and emotion symbols.');
+
 const byEnding = { voice: [], statement: [], aired: [] };
 let routes = 0;
 let savePoints = 0;
@@ -85,6 +128,11 @@ for (const opening of OPENINGS) {
       byEnding[state.node].push([opening, hallway, final].join('/'));
 
       for (const step of trace) {
+        const line = currentLine(step);
+        assert.ok(portraits.has(line.expression), 'Invalid expression at ' + voiceKey(step));
+        if (line.speaker !== 'narration') {
+          assert.ok(actorPresent(step.node, step.line, line.speaker), 'Speaker missing at ' + voiceKey(step));
+        }
         const restored = decodeSave(JSON.stringify(step));
         assert.deepEqual(restored, step);
         assert.equal(voiceKey(restored), voiceKey(step));

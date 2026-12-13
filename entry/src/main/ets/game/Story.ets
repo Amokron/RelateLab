@@ -1,13 +1,14 @@
 import type { RelationshipEvent } from './Relationship';
+import type { Expression } from './Performance';
 
 /**
  * One spoken line or one narration beat. `speaker` is 'narration', 'xu' or 'ning'.
- * `expression` only matters for the two characters: neutral | guarded | relieved.
+ * `expression` only matters for the two characters: one of the eight stage expressions.
  */
 export interface Line {
   speaker: string;
   text: string;
-  expression: string;
+  expression: Expression;
   /** Optional stage direction, e.g. the prop the character is holding. */
   prop: string;
 }
@@ -46,15 +47,15 @@ function narProp(text: string, prop: string): Line {
   return { speaker: 'narration', text: text, expression: 'neutral', prop: prop };
 }
 
-function xu(text: string, expression: string): Line {
+function xu(text: string, expression: Expression): Line {
   return { speaker: 'xu', text: text, expression: expression, prop: '' };
 }
 
-function ning(text: string, expression: string): Line {
+function ning(text: string, expression: Expression): Line {
   return { speaker: 'ning', text: text, expression: expression, prop: '' };
 }
 
-function endingLine(speaker: string, text: string, expression: string): Line {
+function endingLine(speaker: string, text: string, expression: Expression): Line {
   return { speaker: speaker, text: text, expression: expression, prop: '' };
 }
 
@@ -70,10 +71,10 @@ const RECORDING: Scene = {
     nar('雨顺着窗框渗进来。距离广播站停播，还有一小时。'),
     nar('桌上摊着《停播流程》，三行字：断开直播线、交还钥匙、把最后一卷磁带装进档案袋。'),
     xu('你来了。这盘带子是六年前最后一次排练的录音，出事以后一直锁在我柜子里。', 'neutral'),
-    xu('留言板到现在还说，那晚是林宁自己把整段节目掐了。说得像她抢话筒，抢镜头。', 'neutral'),
+    xu('留言板到现在还说，那晚是林宁自己把整段节目掐了。说得像她抢话筒，抢镜头。', 'hurt'),
     xu('还有一小时机器就断电。我想在最后一期里，把这件事说清楚。', 'guarded'),
     nar('他把节目单翻过来，背面用铅笔写了一行小字：最后一晚。'),
-    xu('从哪儿开始？你定。', 'neutral')
+    xu('从哪儿开始？你定。', 'warm')
   ],
   choices: [
     {
@@ -101,8 +102,8 @@ const HALL: Scene = {
   ending: false,
   lines: [
     nar('走廊尽头的窗打不开。林宁站在那儿，替你扶住窗框。'),
-    ning('我听说你把那盘带子翻出来了。', 'neutral'),
-    ning('我不怕别人知道是我关的话筒。我怕的是后半截。', 'neutral'),
+    ning('我听说你把那盘带子翻出来了。', 'surprised'),
+    ning('我不怕别人知道是我关的话筒。我怕的是后半截。', 'downcast'),
     nar('她说这句话时没有看你，指尖停在玻璃上，擦出一块刚好能看见楼下的空白。')
   ],
   choices: [
@@ -132,7 +133,7 @@ const STUDIO: Scene = {
   lines: [
     nar('录音间的门被推开。许舟拿着两张纸进来，林宁跟在后面，手里是那份时间轴。'),
     xu('还有十三分钟。能确认的都在这两行里了。', 'neutral'),
-    ning('我知道。我只想知道，剩下的空白谁来填。', 'neutral'),
+    ning('我知道。我只想知道，剩下的空白谁来填。', 'thinking'),
     xu('空白可以留白，不能留给留言板。', 'guarded'),
     ning('那就把范围说清楚。哪些是事实，哪些是猜测，哪些是私事。', 'guarded'),
     nar('两个人同时看向你。红灯还没亮，话筒的指示灯在桌面上投出一点暗红。')
@@ -203,7 +204,7 @@ const AIRED: Scene = {
     nar('二十一点五十八分，红灯亮起。'),
     nar('你们把六年前的录音推上直播。笑声、椅子腿刮过地板的声音、那句「别让他们听见」，一起被送进每一副耳机。'),
     nar('留言板当晚就换了说法。第二天，林宁的座位空着。她托人交回钥匙，没有留下话。'),
-    xu('我们确实把那一晚讲清楚了。', 'guarded'),
+    xu('我们确实把那一晚讲清楚了。', 'downcast'),
     nar('许舟在节目单背面又写了一行，又划掉。你看不清他原本想写什么。'),
     nar('你播出了真相。只是那个需要被保护的人，没有同意这一种真相。')
   ],
@@ -238,12 +239,12 @@ const REACTIONS: Reaction[] = [
       ning('你听过了。', 'guarded'),
       ning('那我至少不用装作你还不知道。', 'neutral'),
       ning('那句话是我说的。她不希望被从耳机里听见第二次。', 'neutral'),
-      ning('发出去之前，让我先听一遍。就一遍。', 'guarded')
+      ning('发出去之前，让我先听一遍。就一遍。', 'hurt')
     ]
   },
   {
     node: 'hall', choice: 'scope', lines: [
-      ning('那你自己怎么想？', 'neutral'),
+      ning('那你自己怎么想？', 'thinking'),
       nar('她把问题原样推回来，等你先回答。'),
       ning('……好。那我说我要什么：发之前，先让我听。', 'relieved'),
       ning('我不需要你替我说。我需要你先让我知道。', 'neutral')
@@ -283,7 +284,7 @@ const REACTIONS: Reaction[] = [
 
 const INVITE_DECLINED: Line[] = [
   ning('但不是今晚。', 'guarded'),
-  ning('把你们核对过的两行给我。我来选哪些字可以念。', 'neutral')
+  ning('把你们核对过的两行给我。我来选哪些字可以念。', 'thinking')
 ];
 
 export function sceneFor(id: string): Scene {
@@ -322,4 +323,45 @@ export function endingTitle(id: string): string {
     case 'aired': return '所有人都听见了';
     default: return '本章结局';
   }
+}
+
+export interface AsideSet {
+  node: string;
+  speaker: string;
+  lines: string[];
+}
+
+export const ASIDES: AsideSet[] = [
+  { node: 'recording', speaker: 'xu', lines: [
+    '你先看节目单，我把卷带机的电重新接上。',
+    '窗边那张纸有点湿，拿起来时别把角扯掉。'
+  ] },
+  { node: 'recording', speaker: 'ning', lines: [
+    '先把它放回盒里吧。待会儿我想自己按下播放键。',
+    '走廊那盏灯还亮着。要说的话，我们出去说。'
+  ] },
+  { node: 'hall', speaker: 'xu', lines: [
+    '我在门边等。等你们说完，再叫我进去。',
+    '那张时间轴在我口袋里。要用的话，我再拿出来。'
+  ] },
+  { node: 'hall', speaker: 'ning', lines: [
+    '窗打不开也好。雨声小一点，我能听清你说什么。',
+    '我把耳机留了一只给你。听到哪里停，先商量好。'
+  ] },
+  { node: 'studio', speaker: 'xu', lines: [
+    '话筒还是关着的。你有话可以直接在这里说。',
+    '我留了一张空白节目单。要改的话，现在还来得及。'
+  ] },
+  { node: 'studio', speaker: 'ning', lines: [
+    '纸下面还有一张。我们刚刚说的只有上面那张。',
+    '如果我抬手，先把推子拉下来。就像排练那样。'
+  ] }
+];
+
+export function asideAt(node: string, speaker: string, index: number): string {
+  const entry = ASIDES.find((item: AsideSet) => item.node === node && item.speaker === speaker);
+  if (entry === undefined || index < 0 || index >= entry.lines.length) {
+    return '……';
+  }
+  return entry.lines[index];
 }

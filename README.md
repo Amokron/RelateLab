@@ -2,26 +2,27 @@
 
 面向《移动应用开发基础》期末大作业主题一的 HarmonyOS 互动短篇。玩家在校园广播站停播前一小时里处理一盘旧录音。支持、尊重边界或越界的操作会更新人物的信任、披露意愿与边界开放度，改变角色愿意说的话、愿意做的决定，以及最后留下的结局。
 
-当前工程为**逐句对话版**：竖屏双人舞台、逐句推进与重听、两位角色独立配音、雨声环境音、对白记录、三个可达结局、按行存档。
+当前工程为**舞台互动版**。竖屏双人舞台支持逐句推进、轻点角色插话、长按查看角色卡。两位角色有独立配音，背景有雨声。对话记录、三个分支结局与按行存档可在离线状态下使用。
 
 - ArkTS 规则与 ArkUI 界面，三幕正文 + 三条结局分支。
 - 每句人物对白有独立音频编号，切句时前一句立即停止；静音、缺音频、连续点击都不会卡住剧情。
 - Preferences 自动存档到**当前对白行**。结束进程后重启，可回到同一句继续。
-- 两张 AI 插画背景，两套三表情角色立绘。素材来源见 [docs/Art.md](docs/Art.md)，配音管线见 [docs/Voice.md](docs/Voice.md)。
+- 两张 AI 插画背景，两个角色各有三张现成表情图。五个新表情状态可复用原图，也可按文件名接入独立立绘。 [美术来源](docs/Art.md) · [新增表情生成清单](docs/ExpressionPrompts.md) · [配音说明](docs/Voice.md)
 
 [软件需求说明书](Software_Requirements.md) · [模拟器验收日志](verification/emulator-results.txt)
 
-> 截图与录屏仍是 `fbf0424` 样稿版本的证据（[docs/demo](docs/demo)）。逐句对话版的画面需要在模拟器或真机上重新采集，见「验证」一节。
+> 仓库中的截图与录屏取自 `fbf0424` 样稿。新版本可以通过本地模拟器脚本重新采集。 [样稿资料](docs/demo)
 
 ## 功能
 
 | 模块 | 行为 |
 | --- | --- |
 | 首页 | 继续收听（有存档）、从头开始、结局收集进度。覆盖进度前确认。 |
-| 舞台 | 背景交叉淡入；左右双人同屏；发言者提升并提亮，聆听方压暗；换表情保持站位。 |
-| 对白 | 逐句显示，28 ms/字。轻点补全当前句，再点进入下一句。旁白无姓名签、无语音。 |
-| 选项 | 段尾出现三条选项，附一句后果提示；选项不标记「好/坏」，决定后先播回应再推进。 |
-| 语音 | 每句一个人物音频，切句、记录、静音、退出都会停止旧请求；旧回调不会改动画面。 |
+| 舞台 | 背景交叉淡入，双列立绘有呼吸动效。发言者靠近中央，聆听者退开并压暗。表情变化配合淡入与情绪符号。 |
+| 对白 | 发言侧用尾巴与姓名签标识。短句收起多余高度，长句可在气泡里滚动。轻点空白或底部按钮补全当前句，再点进入下一句。旁白保持无姓名签、无语音。 |
+| 角色互动 | 轻点已出场的角色会收到一句插话，再点任意区域回到当前句。长按打开角色卡。插话和角色卡保持当前剧情与存档进度。 |
+| 选项 | 段尾出现三张行动卡，显示行动与代价提示。选择后先播回应，再推进。 |
+| 语音 | 每句人物对白对应一个音频。切句、静音、退出和角色插话会停止当前对白音频。 |
 | 记录 | 回看已读内容与已做选择，按幕分组，只读不改状态。 |
 | 存档 | 每次推进与选择后写入 Preferences；存档带版本与选项历史，读取时回放校验。 |
 | 结局 | 三条：林宁亲自说、代读核对文字、把原录音播出去。已解锁结局跨存档保留。 |
@@ -50,9 +51,10 @@ hvigorw --mode module -p product=default -p module=entry@default assembleHap --n
 node --disable-warning=ExperimentalWarning verification/check.mjs
 ```
 
-- 纯逻辑：8 组 Python 规则对照、27 条选项组合、921 个存档恢复点、三条结局可达性与可达条件、语音编号唯一性、阈值边界、篡改存档与 v1 存档迁移。[输出](verification/results.txt)
-- 构建：`hvigorw assembleHap` 通过；未签名的 HAP 不能直接安装，安装前需在 DevEco 配置签名。
-- 模拟器：脚本 `verification/emulator_check.py` 保留在仓库，用于重跑两条代表路线。`fbf0424` 样稿曾完成模拟器验收；逐句对话版的画面与音频仍需在模拟器上复测。
+- 纯逻辑覆盖 12 句插话、立绘回退、8 组 Python 规则对照、27 条选项组合、921 个存档恢复点及 39 个语音编号。
+- `hvigorw assembleHap` 可生成 HAP。本机 API 17 模拟器支持安装构建生成的未签名包。真机请按设备要求配置调试签名。
+- 在模拟器安装 HAP 后可运行 `python verification/emulator_check.py <hdc.exe> <设备标识>`。脚本覆盖角色交互、重启后继续收听及三条结局路线，截图和日志输出到 `verification/local/`。
+- 360×780 与 412×915 两套 API 17 模拟器屏幕配置都已检查首页、旁白、三张行动卡和两侧发言气泡。可在对应配置上加 `--screen 360x780` 或 `--screen 412x915` 复测。
 - 素材重建：`verification/voice-manifest.mjs` 从 `Story.ets` 导出全部人物台词，`verification/tts.py` 重新合成每句音频，`verification/ambience.py` 生成 30 秒雨声循环。
 
 ## 目录
@@ -60,7 +62,9 @@ node --disable-warning=ExperimentalWarning verification/check.mjs
 ```
 entry/src/main/ets/
   pages/Index.ets        首页、舞台、对白、选项、记录、结局
+  components/StageActor.ets  立绘与角色手势
   game/Story.ets         场景、台词、选项、反应、结局文本
+  game/Performance.ets  出场、表情映射与角色卡内容
   game/Game.ets          逐句推进、选择、结局判定、存档编解码
   game/Relationship.ets  Relationship Engine v1.12 角色状态更新子集
   game/SaveSlot.ets      Preferences 存档与结局收集
