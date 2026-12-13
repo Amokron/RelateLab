@@ -1,622 +1,2482 @@
 [
   {
-    "key": "aired_6",
-    "speaker": "xu",
-    "text": "我们确实把那一晚讲清楚了。"
+    "key": "prologue_0",
+    "speaker": "narration",
+    "text": "二十点四十七分，广播站的灯还亮着。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "aired_new_erase",
-    "speaker": "xu",
-    "text": "我把站里的回放撤了。站里存的这份还能关。"
+    "key": "prologue_1",
+    "speaker": "narration",
+    "text": "你是刚接手一周的实习值班。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "aired_new_erase-2",
-    "speaker": "xu",
-    "text": "别人手机里的那几秒我不知道该找谁。"
+    "key": "prologue_2",
+    "speaker": "narration",
+    "text": "今夜以后，广播站归入学校档案馆。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "aired_new_erase-3",
-    "speaker": "xu",
-    "text": "我一直想让他们删掉那条旧帖。"
-  },
-  {
-    "key": "aired_new_erase-4",
-    "speaker": "xu",
-    "text": "谁知道下一条是我们自己留下的？"
-  },
-  {
-    "key": "hall_1",
-    "speaker": "ning",
-    "text": "我听说你把那盘带子翻出来了。"
-  },
-  {
-    "key": "hall_2",
-    "speaker": "ning",
-    "text": "我能承认是我关的话筒。我怕的是后半截。"
-  },
-  {
-    "key": "hall_honest_0",
-    "speaker": "ning",
-    "text": "你听过了。"
-  },
-  {
-    "key": "hall_honest_1",
-    "speaker": "ning",
-    "text": "那我至少不用装作你还不知道。"
-  },
-  {
-    "key": "hall_honest_2",
-    "speaker": "ning",
-    "text": "那句话是我说的。她不希望被从耳机里听见第二次。"
-  },
-  {
-    "key": "hall_honest_3",
-    "speaker": "ning",
-    "text": "发出去之前，让我先听一遍。就一遍。"
-  },
-  {
-    "key": "hall_honest_new_listen-first",
-    "speaker": "ning",
-    "text": "我还想分清两件事：有人听过，和我同意再放一遍。"
-  },
-  {
-    "key": "hall_honest_new_listen-first-2",
-    "speaker": "ning",
-    "text": "听到过的人可以问我怎么记这件事。"
-  },
-  {
-    "key": "hall_honest_new_listen-first-3",
-    "speaker": "ning",
-    "text": "放之前请再问过我。"
-  },
-  {
-    "key": "hall_new_permission",
-    "speaker": "ning",
-    "text": "你可以看这张纸。我留它来记清自己做过什么。"
-  },
-  {
-    "key": "hall_new_permission-2",
-    "speaker": "ning",
-    "text": "我可以说为什么按下去。"
-  },
-  {
-    "key": "hall_new_permission-3",
-    "speaker": "ning",
-    "text": "我想先知道你准备用谁的名义说。"
-  },
-  {
-    "key": "hall_new_switch",
-    "speaker": "ning",
-    "text": "我伸手按的是三号话筒。"
-  },
-  {
-    "key": "hall_new_switch-merged",
-    "speaker": "ning",
-    "text": "两次操作隔得近，交接册把它们写成了一行。"
-  },
-  {
-    "key": "hall_new_switch-returned",
-    "speaker": "ning",
-    "text": "我改过一次。隔天就有人把那行字改回去了。"
-  },
-  {
-    "key": "hall_new_why",
-    "speaker": "ning",
-    "text": "那晚戴耳机的人听不到屋里的声音。"
-  },
-  {
-    "key": "hall_new_why-2",
-    "speaker": "ning",
-    "text": "我摘下耳机才发现她一直没说完。"
-  },
-  {
-    "key": "hall_new_why-3",
-    "speaker": "ning",
-    "text": "那声「等一下」很轻，隔着玻璃谁也没听见。"
-  },
-  {
-    "key": "hall_push_0",
-    "speaker": "ning",
-    "text": "讲清楚。"
-  },
-  {
-    "key": "hall_push_1",
-    "speaker": "ning",
-    "text": "用谁的话讲？你的，还是她的？"
-  },
-  {
-    "key": "hall_push_new_minimum",
-    "speaker": "ning",
-    "text": "我只跟你核对签过字的这两张纸。"
-  },
-  {
-    "key": "hall_push_new_minimum-2",
-    "speaker": "ning",
-    "text": "我先回去还钥匙。剩下的你们自己决定。"
-  },
-  {
-    "key": "hall_scope_0",
-    "speaker": "ning",
-    "text": "那你自己怎么想？"
-  },
-  {
-    "key": "hall_scope_2",
-    "speaker": "ning",
-    "text": "……好。那我说我要什么：发之前，先让我听。"
-  },
-  {
-    "key": "hall_scope_3",
-    "speaker": "ning",
-    "text": "我不需要你替我说。我需要你先让我知道。"
-  },
-  {
-    "key": "hall_scope_new_offer",
-    "speaker": "ning",
-    "text": "我只认我签的那张。另一张在走廊尽头值班室。"
-  },
-  {
-    "key": "hall_scope_new_offer-2",
-    "speaker": "ning",
-    "text": "那张表上也许还写着我没碰过的开关。"
-  },
-  {
-    "key": "hall_scope_new_offer-3",
-    "speaker": "ning",
-    "text": "今晚就得把两个时间分开。"
-  },
-  {
-    "key": "prologue_10",
-    "speaker": "xu",
-    "text": "填设备故障最省事。你也可以写别的。"
-  },
-  {
-    "key": "prologue_11",
-    "speaker": "xu",
-    "text": "可要是写别的，总得有一个人签字。"
+    "key": "prologue_3",
+    "speaker": "narration",
+    "text": "你口袋里的钥匙，今晚就要交回去。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
   },
   {
     "key": "prologue_4",
     "speaker": "xu",
-    "text": "二十二点物业拉闸，记得在那之前交钥匙。"
+    "text": "二十二点物业拉闸，记得在那之前交钥匙。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
   },
   {
     "key": "prologue_5",
     "speaker": "xu",
-    "text": "最后一期节目和交接册，今晚都得落款。"
+    "text": "最后一期节目和交接册，今晚都得落款。",
+    "expression": "guarded",
+    "scene": "交钥匙之前",
+    "emotion": "压住",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "prologue_6",
+    "speaker": "narration",
+    "text": "许舟抱着一盘用纸绳捆好的磁带。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "prologue_7",
     "speaker": "xu",
-    "text": "这是六年前最后一次排练的原带。"
+    "text": "这是六年前最后一次排练的原带。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "原带",
+    "pause": false
   },
   {
     "key": "prologue_8",
     "speaker": "xu",
-    "text": "它一直锁在我柜子里。"
+    "text": "它一直锁在我柜子里。",
+    "expression": "thinking",
+    "scene": "交钥匙之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "recording_10",
+    "key": "prologue_9",
+    "speaker": "narration",
+    "text": "交接册上，「事故原因」还空着。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "prologue_10",
     "speaker": "xu",
-    "text": "从哪儿开始？你定。"
+    "text": "填设备故障最省事。你也可以写别的。",
+    "expression": "guarded",
+    "scene": "交钥匙之前",
+    "emotion": "压住",
+    "stress": "设备故障",
+    "pause": false
+  },
+  {
+    "key": "prologue_11",
+    "speaker": "xu",
+    "text": "可要是写别的，总得有一个人签字。",
+    "expression": "downcast",
+    "scene": "交钥匙之前",
+    "emotion": "退让",
+    "stress": "签字",
+    "pause": false
+  },
+  {
+    "key": "prologue_12",
+    "speaker": "narration",
+    "text": "先翻开停播流程和交接册，你再决定。",
+    "expression": "neutral",
+    "scene": "交钥匙之前",
+    "emotion": "平静",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "recording_0",
+    "speaker": "narration",
+    "text": "雨顺着窗框渗进来。距离广播站停播，还有一小时。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "停播",
+    "pause": false
+  },
+  {
+    "key": "recording_1",
+    "speaker": "narration",
+    "text": "桌上摊着《停播流程》，三行字。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "停播",
+    "pause": false
+  },
+  {
+    "key": "recording_2",
+    "speaker": "narration",
+    "text": "断开直播线、交还钥匙、把最后一卷磁带装进档案袋。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
   },
   {
     "key": "recording_3",
     "speaker": "xu",
-    "text": "你来了。这盘带子是六年前最后一次排练的录音。"
+    "text": "你来了。这盘带子是六年前最后一次排练的录音。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "recording_4",
     "speaker": "xu",
-    "text": "出事以后一直锁在我柜子里。"
+    "text": "出事以后一直锁在我柜子里。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "recording_5",
-    "speaker": "xu",
-    "text": "留言板到现在还说，那晚是林宁自己把整段节目掐了。"
+    "key": "recording_new_label",
+    "speaker": "narration",
+    "text": "他把磁带平放在你面前。纸盒上有两道日期。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "recording_6",
-    "speaker": "xu",
-    "text": "说得像她抢话筒，抢镜头。"
-  },
-  {
-    "key": "recording_7",
-    "speaker": "xu",
-    "text": "机器只剩一小时。我想用最后一期澄清。"
-  },
-  {
-    "key": "recording_8",
-    "speaker": "xu",
-    "text": "这次，能不能把证据也摆出来？"
-  },
-  {
-    "key": "recording_ask_2",
-    "speaker": "xu",
-    "text": "……"
-  },
-  {
-    "key": "recording_ask_3",
-    "speaker": "xu",
-    "text": "你说得对。我一直在想怎么说，没想过她要不要听。"
-  },
-  {
-    "key": "recording_listen_4",
-    "speaker": "xu",
-    "text": "每次听到这儿，我都会停。"
-  },
-  {
-    "key": "recording_listen_5",
-    "speaker": "xu",
-    "text": "这一段我没给任何人放过。"
-  },
-  {
-    "key": "recording_listen_6",
-    "speaker": "xu",
-    "text": "现在你也听见了。这段话有人记得了。"
-  },
-  {
-    "key": "recording_listen_7",
-    "speaker": "xu",
-    "text": "你会把它用在哪里？"
-  },
-  {
-    "key": "recording_new_call",
-    "speaker": "xu",
-    "text": "林宁今天也来了。我本来只约她还钥匙。"
-  },
-  {
-    "key": "recording_new_call-2",
-    "speaker": "xu",
-    "text": "要是现在把带子拿出去，我得先回答她一句。"
-  },
-  {
-    "key": "recording_new_call-3",
-    "speaker": "xu",
-    "text": "我请她来，究竟是想问她，还是想让她签字？"
+    "key": "recording_new_label-2",
+    "speaker": "narration",
+    "text": "靠近盒口的那道被指腹磨得只剩一个「九」。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "recording_new_catalogue",
     "speaker": "xu",
-    "text": "你来收钥匙时，问过我档案该写谁的名字。"
+    "text": "你来收钥匙时，问过我档案该写谁的名字。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
   },
   {
     "key": "recording_new_catalogue-2",
     "speaker": "xu",
-    "text": "广播站已经换了好几届。"
+    "text": "广播站已经换了好几届。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "recording_new_catalogue-3",
     "speaker": "xu",
-    "text": "每届都在交接册上抄同一句话。"
+    "text": "每届都在交接册上抄同一句话。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "recording_5",
+    "speaker": "xu",
+    "text": "留言板到现在还说，那晚是林宁自己把整段节目掐了。",
+    "expression": "hurt",
+    "scene": "旧磁带",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_6",
+    "speaker": "xu",
+    "text": "说得像她抢话筒，抢镜头。",
+    "expression": "hurt",
+    "scene": "旧磁带",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_new_edited",
+    "speaker": "narration",
+    "text": "许舟开了留言板的旧页面。最早那条帖子只剩半张截图。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_new_edited-2",
+    "speaker": "narration",
+    "text": "转发的人把「话筒」写成「直播」",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_new_edited-3",
+    "speaker": "narration",
+    "text": "往后翻，没人再问那是不是同一个开关。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "recording_new_first-listen",
     "speaker": "xu",
-    "text": "我那晚在楼下搬音箱，没看见她按开关。"
+    "text": "我那晚在楼下搬音箱，没看见她按开关。",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "recording_new_first-listen-2",
     "speaker": "xu",
-    "text": "他们把钥匙给我，说原带里有答案。"
+    "text": "他们把钥匙给我，说原带里有答案。",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "原带",
+    "pause": false
   },
   {
     "key": "recording_new_first-listen-3",
     "speaker": "xu",
-    "text": "最先听到的，究竟是录音还是传言？"
+    "text": "最先听到的，究竟是录音还是传言？",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "recording_timeline_1",
+    "key": "recording_7",
     "speaker": "xu",
-    "text": "二十一点五十二分，值班员手动断开直播线。"
+    "text": "机器只剩一小时。我想用最后一期澄清。",
+    "expression": "guarded",
+    "scene": "旧磁带",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "recording_timeline_2",
+    "key": "recording_8",
     "speaker": "xu",
-    "text": "至少这一条是硬的。剩下的，得靠人开口。"
+    "text": "这次，能不能把证据也摆出来？",
+    "expression": "guarded",
+    "scene": "旧磁带",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_agree_new_space",
-    "speaker": "ning",
-    "text": "行。这两行可以读。"
+    "key": "recording_new_clock",
+    "speaker": "narration",
+    "text": "拆机表写着，二十二点关闭总闸。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_agree_new_space-2",
-    "speaker": "ning",
-    "text": "其余内容留在原带里。我回去再听一次开场。"
+    "key": "recording_new_archive",
+    "speaker": "narration",
+    "text": "最后一期节目与设备记录，要赶在断电前入档。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_index_new_hold",
-    "speaker": "ning",
-    "text": "你需要的是两条时间。为什么要写原带位置？"
+    "key": "recording_new_call",
+    "speaker": "xu",
+    "text": "林宁今天也来了。我本来只约她还钥匙。",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "钥匙",
+    "pause": false
   },
   {
-    "key": "review_index_new_hold-2",
-    "speaker": "ning",
-    "text": "有备稿的人会跳过那两条时间。"
+    "key": "recording_new_call-2",
+    "speaker": "xu",
+    "text": "要是现在把带子拿出去，我得先回答她一句。",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_index_new_hold-3",
-    "speaker": "ning",
-    "text": "我不想让人直接找到那一段。"
+    "key": "recording_new_call-3",
+    "speaker": "xu",
+    "text": "我请她来，究竟是想问她，还是想让她签字？",
+    "expression": "thinking",
+    "scene": "旧磁带",
+    "emotion": "迟疑",
+    "stress": "签字",
+    "pause": false
   },
   {
-    "key": "review_keep_new_carry",
-    "speaker": "ning",
-    "text": "把备忘带上。要播的话，我们在话筒跟前再读一遍。"
+    "key": "recording_new_rewind",
+    "speaker": "narration",
+    "text": "卷带机已经接了电。你可以把手伸向回放键。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_keep_new_carry-2",
+    "key": "recording_new_rewind-2",
+    "speaker": "narration",
+    "text": "节目单就在旁边，移到灯下就能看清。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "recording_9",
+    "speaker": "narration",
+    "text": "他把节目单翻过来，背面用铅笔写了一行小字：最后一晚。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "recording_10",
+    "speaker": "xu",
+    "text": "从哪儿开始？你定。",
+    "expression": "warm",
+    "scene": "旧磁带",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_0",
+    "speaker": "narration",
+    "text": "你把耳机推到头上。磁带先是一段笑，接着有人说「我来关话筒」",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_1",
+    "speaker": "narration",
+    "text": "椅子腿在地板上刮出一声。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_2",
+    "speaker": "narration",
+    "text": "再往后，是一个女生压得很低的哭声，和一句几乎听不清的话。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_3",
+    "speaker": "narration",
+    "text": "别让他们听见。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_4",
+    "speaker": "xu",
+    "text": "每次听到这儿，我都会停。",
+    "expression": "guarded",
+    "scene": "旧磁带",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_5",
+    "speaker": "xu",
+    "text": "这一段我没给任何人放过。",
+    "expression": "guarded",
+    "scene": "旧磁带",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_6",
+    "speaker": "xu",
+    "text": "现在你也听见了。这段话有人记得了。",
+    "expression": "relieved",
+    "scene": "旧磁带",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_7",
+    "speaker": "xu",
+    "text": "你会把它用在哪里？",
+    "expression": "relieved",
+    "scene": "旧磁带",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_new_counter",
+    "speaker": "narration",
+    "text": "你记下计数器上跳动的数字，把耳机从插孔里拔下来。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_listen_new_counter-2",
+    "speaker": "narration",
+    "text": "这一段可以帮你核对顺序，也可以被剪到一条全新的误解里。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_0",
+    "speaker": "narration",
+    "text": "走廊尽头的窗打不开。林宁站在那儿，替你扶住窗框。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_1",
     "speaker": "ning",
-    "text": "我想亲耳听你们怎么断句。"
+    "text": "我听说你把那盘带子翻出来了。",
+    "expression": "surprised",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_2",
+    "speaker": "ning",
+    "text": "我能承认是我关的话筒。我怕的是后半截。",
+    "expression": "downcast",
+    "scene": "门外的十分钟",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_hand",
+    "speaker": "narration",
+    "text": "她把钥匙穿回钥匙圈，拇指在齿口上蹭了两下。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
+  },
+  {
+    "key": "hall_new_hand-2",
+    "speaker": "narration",
+    "text": "录音室的门透出一线暖光，许舟没有跟到窗边。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_why",
+    "speaker": "ning",
+    "text": "那晚戴耳机的人听不到屋里的声音。",
+    "expression": "downcast",
+    "scene": "门外的十分钟",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_why-2",
+    "speaker": "ning",
+    "text": "我摘下耳机才发现她一直没说完。",
+    "expression": "downcast",
+    "scene": "门外的十分钟",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_why-3",
+    "speaker": "ning",
+    "text": "那声「等一下」很轻，隔着玻璃谁也没听见。",
+    "expression": "downcast",
+    "scene": "门外的十分钟",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_switch",
+    "speaker": "ning",
+    "text": "我伸手按的是三号话筒。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "三号话筒",
+    "pause": false
+  },
+  {
+    "key": "hall_new_switch-merged",
+    "speaker": "ning",
+    "text": "两次操作隔得近，交接册把它们写成了一行。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "hall_new_switch-returned",
+    "speaker": "ning",
+    "text": "我改过一次。隔天就有人把那行字改回去了。",
+    "expression": "hurt",
+    "scene": "门外的十分钟",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_copy",
+    "speaker": "narration",
+    "text": "她从钥匙包里抽出一张折了两折的节目单。边角已经软了。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "hall_new_copy-2",
+    "speaker": "narration",
+    "text": "背面有一串圆珠笔写的时间。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_permission",
+    "speaker": "ning",
+    "text": "你可以看这张纸。我留它来记清自己做过什么。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_permission-2",
+    "speaker": "ning",
+    "text": "我可以说为什么按下去。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_new_permission-3",
+    "speaker": "ning",
+    "text": "我想先知道你准备用谁的名义说。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_3",
+    "speaker": "narration",
+    "text": "她说这句话时没有看你，指尖停在玻璃上。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_4",
+    "speaker": "narration",
+    "text": "她擦出一块刚好能看见楼下的空白。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_new_playback",
+    "speaker": "narration",
+    "text": "你把一只耳机递给她，说明你可以把播放停在这里。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_new_playback-2",
+    "speaker": "narration",
+    "text": "她自己按了一下，听见那句很轻的话，随后拔掉了耳机。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_0",
+    "speaker": "ning",
+    "text": "你听过了。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_1",
+    "speaker": "ning",
+    "text": "那我至少不用装作你还不知道。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_2",
+    "speaker": "ning",
+    "text": "那句话是我说的。她不希望被从耳机里听见第二次。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_3",
+    "speaker": "ning",
+    "text": "发出去之前，让我先听一遍。就一遍。",
+    "expression": "hurt",
+    "scene": "门外的十分钟",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_new_listen-first",
+    "speaker": "ning",
+    "text": "我还想分清两件事：有人听过，和我同意再放一遍。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_new_listen-first-2",
+    "speaker": "ning",
+    "text": "听到过的人可以问我怎么记这件事。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_honest_new_listen-first-3",
+    "speaker": "ning",
+    "text": "放之前请再问过我。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_new_folder",
+    "speaker": "narration",
+    "text": "通往值班室的门没锁。许舟从半开的门里递出值班记录。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "值班记录",
+    "pause": false
+  },
+  {
+    "key": "review_new_folder-2",
+    "speaker": "narration",
+    "text": "他在门口等，你把两张纸铺在窗台上。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "review_new_compare",
     "speaker": "ning",
-    "text": "你来核对时间，别光听我说。"
+    "text": "你来核对时间，别光听我说。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "review_new_compare-2",
     "speaker": "ning",
-    "text": "这张纸是我带来的。"
+    "text": "这张纸是我带来的。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "review_new_compare-3",
     "speaker": "ning",
-    "text": "也得和另一张并排核对，对吗？"
+    "text": "也得和另一张并排核对，对吗？",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "review_new_limit",
-    "speaker": "ning",
-    "text": "有人问为什么，我可以回答我的那一步。"
+    "key": "review_new_evidence",
+    "speaker": "narration",
+    "text": "展开两份记录，核对时间和签字人。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "签字",
+    "pause": false
   },
   {
-    "key": "review_new_limit-2",
-    "speaker": "ning",
-    "text": "我没替别人答应公开她的话。"
+    "key": "review_new_gap",
+    "speaker": "narration",
+    "text": "节目单写着二十一点四十九分暂停话筒。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
   },
   {
-    "key": "review_new_limit-3",
-    "speaker": "ning",
-    "text": "纸上这一栏，你准备怎么写？"
+    "key": "review_new_gap-cut",
+    "speaker": "narration",
+    "text": "值班记录在二十一点五十二分才写下外送中止。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "值班记录",
+    "pause": false
+  },
+  {
+    "key": "review_new_gap-sign",
+    "speaker": "narration",
+    "text": "两处操作由不同的人签字。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "签字",
+    "pause": false
   },
   {
     "key": "review_new_recording",
     "speaker": "ning",
-    "text": "你看，二十一点五十一分话筒又开了。"
+    "text": "你看，二十一点五十一分话筒又开了。",
+    "expression": "relieved",
+    "scene": "三分钟的差别",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "review_new_recording-local",
     "speaker": "ning",
-    "text": "值班员断开外送以后，磁带还在继续转。"
+    "text": "值班员断开外送以后，磁带还在继续转。",
+    "expression": "thinking",
+    "scene": "三分钟的差别",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "statement_2",
+    "key": "review_new_source",
+    "speaker": "narration",
+    "text": "麦克风重新打开的那一刻，磁带上的底噪突了一下。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_new_source-2",
+    "speaker": "narration",
+    "text": "那之后的声音留在本地，直到今天才有人打算把它送到直播里。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_new_limit",
     "speaker": "ning",
-    "text": "就按这两行念。原录音，请收回档案袋。"
+    "text": "有人问为什么，我可以回答我的那一步。",
+    "expression": "guarded",
+    "scene": "三分钟的差别",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "statement_new_handback",
-    "speaker": "xu",
-    "text": "我把下一届要抄的交接册也改了。"
-  },
-  {
-    "key": "statement_new_handback-2",
-    "speaker": "xu",
-    "text": "那帮人要是还追着问，我会让他们先把两条时间读完。"
-  },
-  {
-    "key": "statement_new_lock",
+    "key": "review_new_limit-2",
     "speaker": "ning",
-    "text": "这盒我自己去还。交接单上是我的名字，借阅栏留空。"
+    "text": "我没替别人答应公开她的话。",
+    "expression": "guarded",
+    "scene": "三分钟的差别",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "statement_new_lock-2",
+    "key": "review_new_limit-3",
     "speaker": "ning",
-    "text": "今天这样，我能接受。"
+    "text": "纸上这一栏，你准备怎么写？",
+    "expression": "guarded",
+    "scene": "三分钟的差别",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_new_heading",
+    "speaker": "narration",
+    "text": "便签刚好够两行。你把笔放在两份记录之间。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_new_heading-2",
+    "speaker": "narration",
+    "text": "两份记录已经对过，怎么留下由你决定。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_agree_new_readback",
+    "speaker": "narration",
+    "text": "你把便签转过来，请她从头读一遍。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_agree_new_readback-sign",
+    "speaker": "narration",
+    "text": "她补上「暂停二分钟」，在修改处签字。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "签字",
+    "pause": false
+  },
+  {
+    "key": "review_agree_new_space",
+    "speaker": "ning",
+    "text": "行。这两行可以读。",
+    "expression": "relieved",
+    "scene": "三分钟的差别",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_agree_new_space-2",
+    "speaker": "ning",
+    "text": "其余内容留在原带里。我回去再听一次开场。",
+    "expression": "relieved",
+    "scene": "三分钟的差别",
+    "emotion": "松开",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "review_agree_new_copy",
+    "speaker": "narration",
+    "text": "你撕掉便签上划坏的下半截，只把她确认过的两行带回录音间。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "确认",
+    "pause": false
+  },
+  {
+    "key": "studio_0",
+    "speaker": "narration",
+    "text": "录音间的门被推开。许舟拿着两张纸进来，林宁跟在后面。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_1",
+    "speaker": "narration",
+    "text": "林宁手里拿着刚核过的时间轴。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_2",
     "speaker": "xu",
-    "text": "能确认的都在这两行里了。"
+    "text": "能确认的都在这两行里了。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "确认",
+    "pause": false
+  },
+  {
+    "key": "studio_new_separate",
+    "speaker": "narration",
+    "text": "他把节目单放在话筒左边，把值班记录放在右边。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "studio_new_separate-2",
+    "speaker": "narration",
+    "text": "中间放着那张便签，手背一碰，两张薄纸就往不同的方向滑。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_3",
     "speaker": "ning",
-    "text": "我知道。我只想知道，剩下的空白谁来填。"
+    "text": "我知道。我只想知道，剩下的空白谁来填。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_4",
     "speaker": "xu",
-    "text": "空白可以留白，不能留给留言板。"
-  },
-  {
-    "key": "studio_5",
-    "speaker": "ning",
-    "text": "那就把范围说清楚。哪些是事实，哪些是猜测。"
-  },
-  {
-    "key": "studio_6",
-    "speaker": "ning",
-    "text": "哪些是私事。"
-  },
-  {
-    "key": "studio_air_0",
-    "speaker": "ning",
-    "text": "……好。"
-  },
-  {
-    "key": "studio_air_2",
-    "speaker": "ning",
-    "text": "那今晚我留在这儿。"
-  },
-  {
-    "key": "studio_air_3",
-    "speaker": "ning",
-    "text": "我得亲耳听见你们怎么用我的声音。"
-  },
-  {
-    "key": "studio_air_4",
-    "speaker": "xu",
-    "text": "你确定要把原带推出去？"
-  },
-  {
-    "key": "studio_invite_0",
-    "speaker": "ning",
-    "text": "如果我讲到一半，停下来呢？"
-  },
-  {
-    "key": "studio_invite_2",
-    "speaker": "ning",
-    "text": "……好。"
-  },
-  {
-    "key": "studio_invite_3",
-    "speaker": "ning",
-    "text": "但不是今晚。"
-  },
-  {
-    "key": "studio_invite_4",
-    "speaker": "ning",
-    "text": "把你们核对过的两行给我。我来选哪些字可以念。"
-  },
-  {
-    "key": "studio_new_agreed",
-    "speaker": "ning",
-    "text": "这就是我在窗边签过的两行。"
-  },
-  {
-    "key": "studio_new_agreed-end",
-    "speaker": "ning",
-    "text": "第二个时间一读完，我就收起后面那张纸。"
-  },
-  {
-    "key": "studio_new_breath",
-    "speaker": "ning",
-    "text": "这里停一下。把这三分钟读出来。"
-  },
-  {
-    "key": "studio_new_breath-sign",
-    "speaker": "ning",
-    "text": "我按话筒时，值班员还没碰直播键。"
-  },
-  {
-    "key": "studio_new_control",
-    "speaker": "xu",
-    "text": "还来得及做一次中止演练。"
-  },
-  {
-    "key": "studio_new_control-2",
-    "speaker": "xu",
-    "text": "你们抬手，我就拉推子，让站标先顶上。"
+    "text": "空白可以留白，不能留给留言板。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_new_draft",
     "speaker": "xu",
-    "text": "我写了三次开场。第一遍从「当时」写起。"
+    "text": "我写了三次开场。第一遍从「当时」写起。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_new_draft-2",
     "speaker": "xu",
-    "text": "第二遍写「有人说」。"
+    "text": "第二遍写「有人说」。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_new_draft-3",
     "speaker": "xu",
-    "text": "一读就像留言板。现在只剩下两行。"
+    "text": "一读就像留言板。现在只剩下两行。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_new_draft-4",
     "speaker": "xu",
-    "text": "能先替我听一遍吗？"
+    "text": "能先替我听一遍吗？",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "studio_new_indexed",
-    "speaker": "ning",
-    "text": "备稿上多了原带位置。"
+    "key": "studio_new_practice",
+    "speaker": "narration",
+    "text": "他关掉直播推子，只把监听送进屋里的扬声器。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "studio_new_indexed-end",
-    "speaker": "ning",
-    "text": "你想让我开口，就先确认这行不会被播出。"
+    "key": "studio_new_practice-gap",
+    "speaker": "narration",
+    "text": "两处记录相差三分钟，他读完只用了半口气。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "studio_new_pending",
+    "key": "studio_new_breath",
     "speaker": "ning",
-    "text": "走廊那张只是备忘。"
+    "text": "这里停一下。把这三分钟读出来。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
   },
   {
-    "key": "studio_new_pending-end",
+    "key": "studio_new_breath-sign",
     "speaker": "ning",
-    "text": "我想先听听你们怎么读开场。"
+    "text": "我按话筒时，值班员还没碰直播键。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_5",
+    "speaker": "ning",
+    "text": "那就把范围说清楚。哪些是事实，哪些是猜测。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_6",
+    "speaker": "ning",
+    "text": "哪些是私事。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_stop",
+    "speaker": "narration",
+    "text": "你把写好的两行朝她转过去，又摸到下面一张纸。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_stop-2",
+    "speaker": "narration",
+    "text": "第二张没有节目标题，只在最下面画了一个方框。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_stop-3",
+    "speaker": "narration",
+    "text": "许舟把它留给一句中止指令。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_control",
+    "speaker": "xu",
+    "text": "还来得及做一次中止演练。",
+    "expression": "warm",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_control-2",
+    "speaker": "xu",
+    "text": "你们抬手，我就拉推子，让站标先顶上。",
+    "expression": "warm",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_fader",
+    "speaker": "narration",
+    "text": "林宁没有立刻答。她抬手试了一次，监听里只剩衰下去的底噪。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_fader-2",
+    "speaker": "narration",
+    "text": "许舟等她把手放下来才推回去。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_7",
+    "speaker": "narration",
+    "text": "两个人同时看向你。红灯还没亮。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_agreed",
+    "speaker": "ning",
+    "text": "这就是我在窗边签过的两行。",
+    "expression": "warm",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_agreed-end",
+    "speaker": "ning",
+    "text": "第二个时间一读完，我就收起后面那张纸。",
+    "expression": "warm",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_8",
+    "speaker": "narration",
+    "text": "话筒的指示灯在桌面上投出一点暗红。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_air_0",
+    "speaker": "ning",
+    "text": "……好。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_air_1",
+    "speaker": "narration",
+    "text": "她伸手去碰录音键，又在半空中收回来。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_air_2",
+    "speaker": "ning",
+    "text": "那今晚我留在这儿。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_air_3",
+    "speaker": "ning",
+    "text": "我得亲耳听见你们怎么用我的声音。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_air_4",
+    "speaker": "xu",
+    "text": "你确定要把原带推出去？",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "studio_air_5",
+    "speaker": "narration",
+    "text": "你点头。红灯亮起之前，没有人再说话。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_0",
+    "speaker": "narration",
+    "text": "二十一点五十八分，红灯亮起。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_1",
+    "speaker": "narration",
+    "text": "你们把六年前的录音推上直播。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_2",
+    "speaker": "narration",
+    "text": "笑声、椅子腿刮过地板的声音、那句「别让他们听见」",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_3",
+    "speaker": "narration",
+    "text": "剪辑前的原声，涌进每一副耳机。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_signal",
+    "speaker": "narration",
+    "text": "后半段刚开始，林宁在玻璃边抬了一下手。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_signal-2",
+    "speaker": "narration",
+    "text": "许舟迟了半拍才拉下推子。数字电平归零。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_signal-3",
+    "speaker": "narration",
+    "text": "已经发出去的那半句还留在网络回放里。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_leave",
+    "speaker": "narration",
+    "text": "她把便签放在两份记录的中缝，转身穿过走廊。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_leave-2",
+    "speaker": "narration",
+    "text": "玻璃上映出她侧身关门的动作，屋里再没有人去碰那张中止指令。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_4",
+    "speaker": "narration",
+    "text": "留言板当晚就换了说法。第二天，林宁的座位空着。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_5",
+    "speaker": "narration",
+    "text": "她托人交回钥匙，没有留下话。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
+  },
+  {
+    "key": "aired_6",
+    "speaker": "xu",
+    "text": "我们确实把那一晚讲清楚了。",
+    "expression": "downcast",
+    "scene": "所有人都听见了",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_clip",
+    "speaker": "narration",
+    "text": "次日上午，留言板把旧帖撤下。接替它的是一段十几秒的截录。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_clip-2",
+    "speaker": "narration",
+    "text": "有人在评论里猜后半段的声音是谁，转发的截图没有附节目单。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "aired_new_erase",
+    "speaker": "xu",
+    "text": "我把站里的回放撤了。站里存的这份还能关。",
+    "expression": "downcast",
+    "scene": "所有人都听见了",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_erase-2",
+    "speaker": "xu",
+    "text": "别人手机里的那几秒我不知道该找谁。",
+    "expression": "downcast",
+    "scene": "所有人都听见了",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_erase-3",
+    "speaker": "xu",
+    "text": "我一直想让他们删掉那条旧帖。",
+    "expression": "downcast",
+    "scene": "所有人都听见了",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_new_erase-4",
+    "speaker": "xu",
+    "text": "谁知道下一条是我们自己留下的？",
+    "expression": "downcast",
+    "scene": "所有人都听见了",
+    "emotion": "退让",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "aired_7",
+    "speaker": "narration",
+    "text": "许舟在节目单背面又写了一行，又划掉。你看不清他原本想写什么。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "aired_8",
+    "speaker": "narration",
+    "text": "你播出了真相。只是那个需要被保护的人，没有同意这一种真相。",
+    "expression": "neutral",
+    "scene": "所有人都听见了",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_read_0",
     "speaker": "ning",
-    "text": "两行够了。"
+    "text": "两行够了。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_read_1",
     "speaker": "ning",
-    "text": "剩下的，等当事人自己愿意的时候再说。"
+    "text": "剩下的，等当事人自己愿意的时候再说。",
+    "expression": "relieved",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "studio_read_2",
     "speaker": "xu",
-    "text": "我去把稿子誊一遍。"
+    "text": "我去把稿子誊一遍。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_0",
+    "speaker": "narration",
+    "text": "二十一点五十八分，红灯亮起。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_1",
+    "speaker": "narration",
+    "text": "林宁没有坐到话筒前。她把那两行纸推回给你，退到玻璃的另一侧。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_2",
+    "speaker": "ning",
+    "text": "就按这两行念。原录音，请收回档案袋。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_edit",
+    "speaker": "narration",
+    "text": "她在「暂停」后面补上三号话筒。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "三号话筒",
+    "pause": false
+  },
+  {
+    "key": "statement_new_edit-strike",
+    "speaker": "narration",
+    "text": "她划掉「她决定停播」，把纸推到话筒边。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "停播",
+    "pause": false
+  },
+  {
+    "key": "statement_new_edit-read",
+    "speaker": "narration",
+    "text": "你按她改的地方读，两个时点终于听得出区别。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_3",
+    "speaker": "narration",
+    "text": "你照稿念完。许舟把音乐缓缓推起。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_4",
+    "speaker": "narration",
+    "text": "音乐盖住了录音间里还没收拾好的杂音。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_responses",
+    "speaker": "narration",
+    "text": "留言板的置顶帖添上了两个时间。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_responses-2",
+    "speaker": "narration",
+    "text": "底下还有人问当晚到底发生了什么。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_responses-3",
+    "speaker": "narration",
+    "text": "管理员只附了节目单和外送记录的索引。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "statement_new_handback",
+    "speaker": "xu",
+    "text": "我把下一届要抄的交接册也改了。",
+    "expression": "thinking",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "迟疑",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "statement_new_handback-2",
+    "speaker": "xu",
+    "text": "那帮人要是还追着问，我会让他们先把两条时间读完。",
+    "expression": "thinking",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_5",
+    "speaker": "narration",
+    "text": "节目单的署名栏只留下广播站。红灯灭后，你把磁带装回纸盒。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "statement_6",
+    "speaker": "narration",
+    "text": "林宁在封口上写了一个日期。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_lock",
+    "speaker": "ning",
+    "text": "这盒我自己去还。交接单上是我的名字，借阅栏留空。",
+    "expression": "relieved",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_new_lock-2",
+    "speaker": "ning",
+    "text": "今天这样，我能接受。",
+    "expression": "relieved",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_7",
+    "speaker": "narration",
+    "text": "话筒前留下的，是两行核对过的说明。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "statement_8",
+    "speaker": "narration",
+    "text": "剩下的事，还在等一个愿意开口的人。",
+    "expression": "neutral",
+    "scene": "把余下的事留在档案袋里",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_invite_0",
+    "speaker": "ning",
+    "text": "如果我讲到一半，停下来呢？",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_invite_1",
+    "speaker": "narration",
+    "text": "你看着她，说：那就停。",
+    "expression": "neutral",
+    "scene": "红灯亮起之前",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_invite_2",
+    "speaker": "ning",
+    "text": "……好。",
+    "expression": "relieved",
+    "scene": "红灯亮起之前",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_invite_3",
+    "speaker": "ning",
+    "text": "但不是今晚。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_invite_4",
+    "speaker": "ning",
+    "text": "把你们核对过的两行给我。我来选哪些字可以念。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_fold",
+    "speaker": "narration",
+    "text": "你把两处时间写进一张内部备忘。节目单与值班记录分别夹回袋里。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_fold-2",
+    "speaker": "narration",
+    "text": "播出稿上的改动栏先空着。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_carry",
+    "speaker": "ning",
+    "text": "把备忘带上。要播的话，我们在话筒跟前再读一遍。",
+    "expression": "thinking",
+    "scene": "三分钟的差别",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_carry-2",
+    "speaker": "ning",
+    "text": "我想亲耳听你们怎么断句。",
+    "expression": "thinking",
+    "scene": "三分钟的差别",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_return",
+    "speaker": "narration",
+    "text": "林宁把钥匙顺进袋子里，跟着你往录音间走。走廊刚换上廊灯。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "钥匙",
+    "pause": false
+  },
+  {
+    "key": "review_keep_new_return-2",
+    "speaker": "narration",
+    "text": "窗沿上两块湿痕很快失去了边界。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_pending",
+    "speaker": "ning",
+    "text": "走廊那张只是备忘。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_pending-end",
+    "speaker": "ning",
+    "text": "我想先听听你们怎么读开场。",
+    "expression": "thinking",
+    "scene": "红灯亮起之前",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_trace",
+    "speaker": "narration",
+    "text": "你把原带位置加到备稿背面。那个索引只占几笔。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_trace-2",
+    "speaker": "narration",
+    "text": "沿着它却可以直接找到本地录音还在继续的部分。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_hold",
+    "speaker": "ning",
+    "text": "你需要的是两条时间。为什么要写原带位置？",
+    "expression": "hurt",
+    "scene": "三分钟的差别",
+    "emotion": "受伤",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_hold-2",
+    "speaker": "ning",
+    "text": "有备稿的人会跳过那两条时间。",
+    "expression": "hurt",
+    "scene": "三分钟的差别",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_hold-3",
+    "speaker": "ning",
+    "text": "我不想让人直接找到那一段。",
+    "expression": "hurt",
+    "scene": "三分钟的差别",
+    "emotion": "受伤",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_distance",
+    "speaker": "narration",
+    "text": "她把便签推回给你。回录音间的一路上，纸一直在你手上。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "review_index_new_distance-2",
+    "speaker": "narration",
+    "text": "她没再接过去。",
+    "expression": "neutral",
+    "scene": "三分钟的差别",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "studio_new_indexed",
+    "speaker": "ning",
+    "text": "备稿上多了原带位置。",
+    "expression": "hurt",
+    "scene": "红灯亮起之前",
+    "emotion": "受伤",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "studio_new_indexed-end",
+    "speaker": "ning",
+    "text": "你想让我开口，就先确认这行不会被播出。",
+    "expression": "guarded",
+    "scene": "红灯亮起之前",
+    "emotion": "压住",
+    "stress": "确认",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_0",
+    "speaker": "ning",
+    "text": "那你自己怎么想？",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_1",
+    "speaker": "narration",
+    "text": "她把问题原样推回来，等你先回答。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_2",
+    "speaker": "ning",
+    "text": "……好。那我说我要什么：发之前，先让我听。",
+    "expression": "relieved",
+    "scene": "门外的十分钟",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_3",
+    "speaker": "ning",
+    "text": "我不需要你替我说。我需要你先让我知道。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_new_offer",
+    "speaker": "ning",
+    "text": "我只认我签的那张。另一张在走廊尽头值班室。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_new_offer-2",
+    "speaker": "ning",
+    "text": "那张表上也许还写着我没碰过的开关。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_scope_new_offer-3",
+    "speaker": "ning",
+    "text": "今晚就得把两个时间分开。",
+    "expression": "thinking",
+    "scene": "门外的十分钟",
+    "emotion": "迟疑",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_0",
+    "speaker": "narration",
+    "text": "二十一点五十八分，红灯亮起。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "voice_1",
     "speaker": "ning",
-    "text": "那一晚，是我关的话筒。"
+    "text": "那一晚，是我关的话筒。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "voice_2",
     "speaker": "ning",
-    "text": "有人需要一点安静，我就按了暂停。"
+    "text": "有人需要一点安静，我就按了暂停。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "暂停",
+    "pause": false
   },
   {
     "key": "voice_3",
     "speaker": "ning",
-    "text": "之后的事，留给当事人自己说。"
-  },
-  {
-    "key": "voice_new_close",
-    "speaker": "ning",
-    "text": "我想留下的就是这几句。"
-  },
-  {
-    "key": "voice_new_close-2",
-    "speaker": "ning",
-    "text": "谢谢你们把最后一段也留给我决定。"
+    "text": "之后的事，留给当事人自己说。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "voice_new_precision",
     "speaker": "ning",
-    "text": "准确一点，是三号话筒暂停了二分钟。"
+    "text": "准确一点，是三号话筒暂停了二分钟。",
+    "expression": "thinking",
+    "scene": "把自己的声音留下",
+    "emotion": "迟疑",
+    "stress": "三号话筒",
+    "pause": false
   },
   {
     "key": "voice_new_precision-cut",
     "speaker": "ning",
-    "text": "直播线路是后来由值班员断开的。"
+    "text": "直播线路是后来由值班员断开的。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "直播线路",
+    "pause": false
   },
   {
     "key": "voice_new_precision-files",
     "speaker": "ning",
-    "text": "两处时间都可以查到，有记录。"
+    "text": "两处时间都可以查到，有记录。",
+    "expression": "warm",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_pause",
+    "speaker": "narration",
+    "text": "她读完第一张纸，拿起第二张。你的注意力落在她指节上。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_pause-2",
+    "speaker": "narration",
+    "text": "她把手平放回桌面，停的那一拍里，许舟一直等着。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_close",
+    "speaker": "ning",
+    "text": "我想留下的就是这几句。",
+    "expression": "warm",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_close-2",
+    "speaker": "ning",
+    "text": "谢谢你们把最后一段也留给我决定。",
+    "expression": "warm",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_4",
+    "speaker": "narration",
+    "text": "许舟把音乐推上去，替她挡住录音间里没来得及收拾的杂音。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_response",
+    "speaker": "narration",
+    "text": "曲子播到一半，留言板上有人问原录音在哪里。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_response-2",
+    "speaker": "narration",
+    "text": "紧接着有一个账号贴出了两条记录的时间。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_new_response-3",
+    "speaker": "narration",
+    "text": "同一个账号撤掉了昨天转发的截图。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "voice_new_work",
     "speaker": "xu",
-    "text": "先存这期节目。旧带子的权限写回原盒。"
+    "text": "先存这期节目。旧带子的权限写回原盒。",
+    "expression": "relieved",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
   },
   {
     "key": "voice_new_work-2",
     "speaker": "xu",
-    "text": "原带和公开稿要分开。"
+    "text": "原带和公开稿要分开。",
+    "expression": "relieved",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "原带",
+    "pause": false
   },
   {
     "key": "voice_new_work-3",
     "speaker": "xu",
-    "text": "有人问起来，我会把两条记录给他看。"
+    "text": "有人问起来，我会把两条记录给他看。",
+    "expression": "relieved",
+    "scene": "把自己的声音留下",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_5",
+    "speaker": "narration",
+    "text": "窗上的雨把对面教学楼的灯晕成一团。你在节目单上补了一行。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "voice_6",
+    "speaker": "narration",
+    "text": "最后一期，两人共同录制。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_7",
+    "speaker": "narration",
+    "text": "红灯熄灭，旧磁带留在原来的盒子里。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "voice_8",
+    "speaker": "narration",
+    "text": "这一晚留下的，是她自己同意说的那几句。",
+    "expression": "neutral",
+    "scene": "把自己的声音留下",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_0",
+    "speaker": "ning",
+    "text": "讲清楚。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_1",
+    "speaker": "ning",
+    "text": "用谁的话讲？你的，还是她的？",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_new_space",
+    "speaker": "narration",
+    "text": "你往后让了半步。窗沿上那张节目单从她手边挪到你们中间。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "hall_push_new_space-2",
+    "speaker": "narration",
+    "text": "她才把手放开。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_2",
+    "speaker": "narration",
+    "text": "她把窗推开一条缝。雨声一下子大了，盖住了两个人的呼吸。",
+    "expression": "neutral",
+    "scene": "门外的十分钟",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_new_minimum",
+    "speaker": "ning",
+    "text": "我只跟你核对签过字的这两张纸。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "hall_push_new_minimum-2",
+    "speaker": "ning",
+    "text": "我先回去还钥匙。剩下的你们自己决定。",
+    "expression": "guarded",
+    "scene": "门外的十分钟",
+    "emotion": "压住",
+    "stress": "钥匙",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_0",
+    "speaker": "narration",
+    "text": "你们把两页纸压在一起：停电记录、节目单、磁带计数器。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "节目单",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_1",
+    "speaker": "xu",
+    "text": "二十一点五十二分，值班员手动断开直播线。",
+    "expression": "relieved",
+    "scene": "旧磁带",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_2",
+    "speaker": "xu",
+    "text": "至少这一条是硬的。剩下的，得靠人开口。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_new_detail",
+    "speaker": "narration",
+    "text": "你沿着复写纸的刻痕对了一次签字。末尾那个「断」写得很重。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "签字",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_new_detail-2",
+    "speaker": "narration",
+    "text": "订书钉刚好盖住了开关的名字。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_timeline_new_detail-3",
+    "speaker": "narration",
+    "text": "你得找到未装订的那份记录才能核对。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_ask_0",
+    "speaker": "narration",
+    "text": "你问许舟，在节目里替她澄清算替她发言吗？",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_ask_1",
+    "speaker": "narration",
+    "text": "许舟的手停在回放键上。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_ask_2",
+    "speaker": "xu",
+    "text": "……",
+    "expression": "guarded",
+    "scene": "旧磁带",
+    "emotion": "压住",
+    "stress": "",
+    "pause": true
+  },
+  {
+    "key": "recording_ask_3",
+    "speaker": "xu",
+    "text": "你说得对。我一直在想怎么说，没想过她要不要听。",
+    "expression": "relieved",
+    "scene": "旧磁带",
+    "emotion": "松开",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_ask_new_message",
+    "speaker": "narration",
+    "text": "许舟把准备好的长消息删到只剩一句，问林宁能不能先见一面。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "recording_ask_new_message-2",
+    "speaker": "narration",
+    "text": "手机亮了一下，回复只有五个字：到窗边来说。",
+    "expression": "neutral",
+    "scene": "旧磁带",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   }
 ]

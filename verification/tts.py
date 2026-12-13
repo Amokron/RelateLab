@@ -1,4 +1,4 @@
-"""Synthesise one local wav per spoken line, keyed exactly like Game.voiceKey.
+"""Optional Edge voice fallback keyed exactly like Game.voiceKey.
 
 The manifest is produced by verification/voice-manifest.mjs from Story.ets, so a
 line that changes text gets a new file on the next run. Requires edge-tts and
@@ -16,12 +16,13 @@ import sys
 import edge_tts
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "entry" / "src" / "main" / "resources" / "rawfile" / "voice"
+OUT = ROOT / "entry" / "src" / "main" / "resources" / "rawfile" / "voice" / "v4"
 TMP = ROOT / "verification" / "local" / "tts-tmp"
 
 VOICES = {
     "xu": ("zh-CN-YunxiNeural", "+4%", "-3Hz"),
     "ning": ("zh-CN-XiaoyiNeural", "-3%", "+1Hz"),
+    "narration": ("zh-CN-XiaoxiaoNeural", "-10%", "-2Hz"),
 }
 
 # Loudness is matched per line so consecutive lines do not jump in volume.

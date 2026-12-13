@@ -22,6 +22,7 @@ registerHooks({
 });
 
 const { sceneFor } = await import('../entry/src/main/ets/game/Story.ets');
+const { FACTS } = await import('../entry/src/main/ets/game/Facts.ets');
 const { newGame, currentLine, voiceKey, advance, canChoose, choose } =
   await import('../entry/src/main/ets/game/Game.ets');
 
@@ -53,43 +54,55 @@ function collect(state, count = 0, chars = 0) {
 }
 
 collect(newGame());
-const all = [...entries.values()];
-const spoken = all.filter((item) => item.speaker !== 'narration')
-  .map(({ key, speaker, text }) => ({ key, speaker, text }))
-  .sort((a, b) => a.key.localeCompare(b.key));
-writeFileSync(new URL('./voice-lines.json', import.meta.url), JSON.stringify(spoken, null, 2) + '\n');
-console.log(`${spoken.length} character lines and ${all.length - spoken.length} narration cues.`);
+const emotions = {
+  neutral: '平静', guarded: '压住', relieved: '松开', surprised: '迟疑',
+  hurt: '受伤', thinking: '迟疑', warm: '松开', downcast: '退让'
+};
+const stressWords = ['设备故障', '交接册', '原带', FACTS.micChannel, '直播线路', '停播',
+  '节目单', '值班记录', '确认', '签字', '暂停', '钥匙'];
+const all = [...entries.values()].map((line) => ({
+  ...line,
+  emotion: emotions[line.expression],
+  stress: stressWords.find((word) => line.text.includes(word)) ?? '',
+  pause: !/[\p{Letter}\p{Number}]/u.test(line.text)
+}));
+writeFileSync(new URL('./voice-lines.json', import.meta.url), JSON.stringify(all, null, 2) + '\n');
+const narrations = all.filter((item) => item.speaker === 'narration').length;
+console.log(`${all.length - narrations} character lines and ${narrations} narration cues.`);
 console.log(`Per route: ${Math.min(...routeTotals.map((r) => r.count))}–${Math.max(...routeTotals.map((r) => r.count))} lines, ${Math.min(...routeTotals.map((r) => r.chars))}–${Math.max(...routeTotals.map((r) => r.chars))} characters.`);
 
-const output = process.argv[2];
-if (output) {
+const output = process.argv[2] ?? new URL('../docs/VoiceDirection.md', import.meta.url);
+{
   const roles = [
-    { id: 'xu', label: '许舟', direction: '青年男声，熟悉录音设备。开口稍快，遇到反对意见时留一点停顿。',
-      sample: '我把那两行留下，你们听听看够不够。' },
-    { id: 'ning', label: '林宁', direction: '青年女声，句子有分寸。确认范围时句尾清楚，迟疑处留短停顿。',
-      sample: '这里停一下。把三分钟读出来，听众才知道这是两件事。' },
-    { id: 'narration', label: '旁白', direction: '平静、近距离。时间和设备术语读清楚，动作之间少量停顿。',
-      sample: '节目单记的是话筒静音，值班记录记的是外送中止。' }
+    { id: 'xu', label: '许舟', direction: '青年男声，清亮偏薄，语速 0.98。想把事情推进，遇到反对意见留半拍。' },
+    { id: 'ning', label: '林宁', direction: '低稳女声，气声少，语速 0.94。先确认范围，决定之后句尾收住。' },
+    { id: 'narration', label: '旁白', direction: '中性偏冷，语速 0.90，响度低 1.5 dB。报时间和术语时清楚平稳。' }
   ];
   const directions = {
-    neutral: '平实', guarded: '压住情绪，句尾明确', relieved: '放松一点', surprised: '轻微意外',
-    hurt: '声音收紧', thinking: '斟酌', warm: '温和', downcast: '低落'
+    平静: '句尾收平', 迟疑: '关键词前短停', 压住: '句尾收住', 松开: '稍放松',
+    受伤: '音量收紧', 退让: '句尾落低'
   };
   const headers = [
-    '# 《停播前一小时》MiniMax 配音清单', '',
+    '# 《停播前一小时》逐句配音节奏表', '',
     '每行单独生成。台词一栏可以直接复制，提示和文件名用于导出对照。先各试听一句，选定三种音色后按角色批量处理。', '',
-    '如导出为 MP3，接入前可统一转换成单声道 24 kHz PCM WAV。WAV 放入 `entry/src/main/resources/rawfile/voice/`，沿用表内文件名。标为「停顿」的行可沿用静音节拍。统一音色时按全表重录。先补齐缺漏时只处理「待配」行。插话、角色卡和线索卡保持文字呈现。', ''
+    '每个音色用同样的两句试音。每个角色比较三个候选音色，共 18 个试听文件。选定以后再批量出正式文件。', '',
+    '读法以逗号约 120 ms、句号约 300 ms、省略号约 500 ms、换行约 200 ms 为准，句间留约 350 ms。每句至多突出表里的一处重音。单句目标 1.2–6 秒。独立停顿为 0.5 秒静音。', '',
+    '交付单声道 24 kHz PCM WAV，文件放入 `entry/src/main/resources/rawfile/voice/v4/`。如先导出 MP3，接入前再转换。插话、角色卡和线索卡保持文字呈现。', ''
   ];
   for (const role of roles) {
     const lines = all.filter((item) => item.speaker === role.id);
+    const neutral = lines.find((line) => !line.pause && line.emotion === '平静');
+    const expressive = role.id === 'narration' ? lines.find((line) => line.key.startsWith('aired_') && !line.pause) :
+      lines.find((line) => !line.pause && line.emotion === '受伤');
     headers.push(`## ${role.label}（${lines.length} 项）`, '', role.direction, '',
-      `试音句「${role.sample}」`, '', '| 文件名 | 场景 | 状态 | 提示 | 台词 |', '| --- | --- | --- | --- | --- |');
+      `试音一 \`${neutral.key}\`「${neutral.text}」`, '',
+      `试音二 \`${expressive.key}\`「${expressive.text}」`, '',
+      '| 文件名 | 场景 | 情绪 | 重音 | 备注 | 台词 |', '| --- | --- | --- | --- | --- | --- |');
     for (const line of lines) {
-      const pause = !/[\p{Letter}\p{Number}]/u.test(line.text);
-      const direction = pause ? '停顿' : role.id === 'narration' ? '自然叙述' : directions[line.expression];
-      const audio = new URL(`../entry/src/main/resources/rawfile/voice/${line.key}.wav`, import.meta.url);
+      const direction = line.pause ? '留半秒静音' : directions[line.emotion];
+      const audio = new URL(`../entry/src/main/resources/rawfile/voice/v4/${line.key}.wav`, import.meta.url);
       const status = existsSync(audio) ? '已有临时音频' : '待配';
-      headers.push(`| \`${line.key}.wav\` | ${line.scene} | ${status} | ${direction} | ${line.text} |`);
+      headers.push(`| \`${line.key}.wav\` | ${line.scene} | ${line.emotion} | ${line.stress || '—'} | ${direction} · ${status} | ${line.text} |`);
     }
     headers.push('');
   }

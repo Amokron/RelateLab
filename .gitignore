@@ -14,3 +14,4 @@
 *.jks
 .env
 /verification/local/
+verification/voice.config.json

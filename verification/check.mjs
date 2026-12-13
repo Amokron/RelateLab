@@ -94,7 +94,8 @@ for (const node of ['recording', 'hall', 'studio']) {
 assert.equal(asideLines.size, 12);
 assert.equal(asideAt('voice', 'xu', 0), '……');
 assert.equal(actorPresent('recording', 1, 'xu'), false);
-assert.equal(actorPresent('recording', 2, 'xu'), true);
+assert.equal(actorPresent('recording', 2, 'xu'), false);
+assert.equal(actorPresent('recording', 3, 'xu'), true);
 assert.equal(actorPresent('recording', 2, 'ning'), false);
 assert.equal(actorPresent('hall', 0, 'xu'), false);
 assert.equal(actorPresent('hall', 0, 'ning'), true);
@@ -287,3 +288,17 @@ assert.equal(unlockedTape(tapeTrace.find((state) => state.node === 'recording'))
 assert.equal(unlockedTape(tapeTrace.find((state) => currentLine(state).cue === 'counter')), 'recording_listen_2');
 assert.equal(unlockedTape(acceptedTrace.find((state) => state.node === 'studio')), 'voice_1');
 console.log('Prologue, one-beat lengths and shared evidence facts verified.');
+
+const voiceManifest = JSON.parse(readFileSync(new URL('./voice-lines.json', import.meta.url), 'utf8'));
+const voiceKeys = new Set(voiceManifest.map((item) => item.key));
+assert.equal(voiceKeys.size, voiceManifest.length);
+assert.equal(voiceKeys.size, seen.size);
+for (const item of voiceManifest) {
+  assert.equal(seen.get(item.key), item.text, 'Manifest drift: ' + item.key);
+}
+const missingVoice = voiceManifest.filter((item) => !existsSync(
+  new URL('../entry/src/main/resources/rawfile/voice/v4/' + item.key + '.wav', import.meta.url)));
+console.log(`${missingVoice.length} of ${voiceManifest.length} production WAVs pending.`);
+if (process.argv.includes('--audio-ready')) {
+  assert.equal(missingVoice.length, 0, 'Run minimax.py --qa to see missing filenames');
+}

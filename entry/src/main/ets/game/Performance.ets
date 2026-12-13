@@ -81,7 +81,7 @@ export function actorPresent(node: string, line: number, actor: string): boolean
     return actor === 'xu' && line >= 4;
   }
   if (node === 'recording') {
-    return actor === 'xu' && line >= 2;
+    return actor === 'xu' && line >= 3;
   }
   if (node === 'hall' || node === 'review') {
     return actor === 'ning';

@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { mediaquery } from '@kit.ArkUI';
+import { mediaquery, window } from '@kit.ArkUI';
 import { StageActor } from '../components/StageActor';
 import { StageAtmosphere } from '../components/StageAtmosphere';
 import { StageCue } from '../components/StageCue';
@@ -163,7 +163,7 @@ struct Index {
 
   private async persist(): Promise<void> {
     const slot = this.slot;
-    if (slot === undefined) {
+    if (slot === undefined || this.progress.node === 'prologue') {
       return;
     }
     try {
@@ -179,7 +179,6 @@ struct Index {
     this.introduced.clear();
     this.viewedPaper.clear();
     this.progress = newGame();
-    this.hasSave = true;
     this.notice = '';
     this.enterChapter();
     this.persist();
@@ -498,6 +497,17 @@ struct Index {
   private openSettings(): void {
     this.clearTimers();
     this.showSettings = true;
+  }
+
+  private async adjustOrientation(wide: boolean): Promise<void> {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      const mainWindow = await window.getLastWindow(context);
+      this.closeDetail();
+      await mainWindow.setPreferredOrientation(wide ? window.Orientation.LANDSCAPE : window.Orientation.PORTRAIT);
+    } catch (error) {
+      this.notice = '暂时无法更改屏幕方向。';
+    }
   }
 
   private closeDetail(): void {
@@ -1027,6 +1037,9 @@ struct Index {
               this.audio.setMuted(this.muted);
             }
           })
+          this.SheetButton(this.landscape ? '返回竖屏' : '预览横屏', (): void => {
+            this.adjustOrientation(!this.landscape);
+          })
         } else {
           Scroll() {
             Column({ space: 14 }) {
@@ -1037,7 +1050,7 @@ struct Index {
           }.width('100%').layoutWeight(1).scrollBar(BarState.Auto).align(Alignment.TopStart)
         }
       }
-      .width('100%').height(this.showSettings ? 190 : '50%').constraintSize({ maxWidth: 560 })
+      .width('100%').height(this.showSettings ? 245 : '50%').constraintSize({ maxWidth: 560 })
       .padding({ left: 22, right: 22, top: 15, bottom: 24 })
       .backgroundColor(PANEL_DEEP).borderRadius({ topLeft: 22, topRight: 22 })
       .border({ width: { top: 1 }, color: '#33E7B27C' })
@@ -1181,9 +1194,13 @@ struct Index {
   build() {
     Stack({ alignContent: Alignment.Center }) {
       if (this.landscape && !this.wideBackgrounds) {
-        Text('横屏素材准备中，请竖屏游玩')
-          .width('100%').height('100%').textAlign(TextAlign.Center)
-          .fontColor(PAPER).fontSize(18).id('landscape-assets-needed')
+        Column({ space: 18 }) {
+          Text('横屏素材准备中，请竖屏游玩')
+            .textAlign(TextAlign.Center).fontColor(PAPER).fontSize(18).id('landscape-assets-needed')
+          Button('返回竖屏').fontSize(14).height(42)
+            .backgroundColor('#284047').fontColor(PAPER)
+            .onClick((): void => { this.adjustOrientation(false); })
+        }.width('100%').height('100%').justifyContent(FlexAlign.Center)
       } else if (this.screen === 'chapter') {
         this.Chapter()
       } else {

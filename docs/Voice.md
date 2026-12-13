@@ -1,36 +1,28 @@
 # 配音与环境音
 
-## 原则
+序章、各条分支和旁白共 248 个稳定的 `voiceKey`。单句凭文件名接入 `entry/src/main/resources/rawfile/voice/v4/`。旧版语音位于上一级目录，本版对白从独立目录读取，以免错播旧台词。缺少音频时文字仍可完整推进。 [逐句节奏表](VoiceDirection.md)
 
-每句人物对白或旁白可接入一个独立文件，文件名由 `Game.voiceKey` 决定。原有场景行与反应行保留原来的文件名，扩充内容使用稳定的 `_new_<标识>` 后缀。当前包内保留 39 个临时音频文件，缺音频的句子仍可阅读。
+## 手动生成
 
-## 音色
+1. 许舟、林宁、旁白在 MiniMax 各挑三种候选音色，分别使用节奏表开头的两句试听。
+2. 选定后按表内文件名导出。同一角色各分支沿用同一音色。独立停顿输出 0.5 秒静音。
+3. 接入时统一为 24 kHz 单声道 PCM WAV。人物响度目标为 −18 LUFS，旁白额外低 1.5 dB，峰值限制 −2 dBTP，音频首尾淡入淡出各 20 ms。
 
-| 角色 | 音色 | 语速 | 音高 | 理由 |
-| --- | --- | --- | --- | --- |
-| 许舟 | `zh-CN-YunxiNeural` | +4% | -3Hz | 年轻、偏主动的男声，句尾利落。 |
-| 林宁 | `zh-CN-XiaoyiNeural` | -3% | +1Hz | 更轻、更收的女声，迟疑句不会被读成撒娇。 |
-
-构建期使用 Edge TTS 在线合成，逐句导出 mp3 后转为 24 kHz 单声道 16 bit wav，并做 `loudnorm I=-18` 统一响度、首尾 30–50 ms 淡入淡出。运行时不联网，HAP 内只带 wav。
-
-## 生成方式
+## 脚本支持
 
 ```powershell
 node --disable-warning=ExperimentalWarning verification/voice-manifest.mjs
-$env:PYTHONPATH = '<edge-tts 安装目录>'
-$env:FFMPEG = '<ffmpeg.exe>'
-python verification/tts.py
-python verification/ambience.py
+python verification/minimax.py --casting
+python verification/minimax.py
+python verification/minimax.py --qa
 ```
 
-- `voice-manifest.mjs` 读取 `Story.ets`，输出 `verification/voice-lines.json`，测试会检查编号唯一。
-- 向 `voice-manifest.mjs` 传入 Markdown 输出路径，会同时导出 MiniMax 人工生成清单，含人物对白、旁白、情绪和导出文件名。
-- `tts.py` 逐句合成、统一响度，写到 `entry/src/main/resources/rawfile/voice/`。
-- `ambience.py` 用 numpy 合成 30 秒无缝雨声（窗边雨、低频楼体、稀疏水滴），写到 `rawfile/audio/rain_loop.wav`。
+默认操作只在本地做预检。生成脚本先按源字符计数，价格使用账号配置里的每百万字单价。可复制 `verification/voice.config.example.json` 为 `verification/voice.config.json`，填写候选音色、最终音色、账号单价、可用模型及备用模型。
 
-## 需要复测的点
+脚本只有在传入 `--yes`、配置齐全且当前文案与本地 `story-freeze` 一致时才会发请求。使用 `MINIMAX_API_KEY`，国内账号可按要求提供 `MINIMAX_GROUP_ID`。密钥和本地配置不随仓库发布。原始音频按照请求参数的 SHA-256 缓存，调整一条台词时可复用其他条目。 [MiniMax 同步配音文档](https://platform.minimax.io/docs/api-reference/speech-t2a-http)
 
-1. 切句时前一句是否立即停止，连续快速点击是否只保留最后一句的声音。
-2. 重听、打开记录、静音、退到后台再回来，旧语音是否彻底停止。
-3. 缺少某个 wav 时，文字与下一步是否仍然可用。
-4. 真机上音量是否合适（当前环境音 0.3、语音 1.0）。
+验收报告位于 `verification/local/minimax-qc.csv`。脚本检查缺文件、PCM 格式、1.2–6.0 秒时长、3.2–5.6 字/秒及首尾静音。标记需复核的片段应试听。正式交付前使用 `--qa --strict` 验证。
+
+## 卷带机
+
+`verification/tape-audio.py` 使用 FFmpeg 将两段旧版人物语音做 300–2800 Hz 带通、加粉噪和轻微抖动。试听可在对应剧情解锁后播放。雨声仍是原有独立循环。

@@ -1,0 +1,13 @@
+{
+  "region": "international",
+  "model": "speech-2.5-hd",
+  "fallback_model": "speech-2.8-hd",
+  "unit_price_per_million": null,
+  "currency": "USD",
+  "use_emotion": true,
+  "voices": {
+    "xu": { "voice_id": "", "speed": 0.98, "pitch": 0, "candidates": [] },
+    "ning": { "voice_id": "", "speed": 0.94, "pitch": 0, "candidates": [] },
+    "narration": { "voice_id": "", "speed": 0.90, "pitch": 0, "candidates": [] }
+  }
+}

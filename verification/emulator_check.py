@@ -25,6 +25,7 @@ mode.add_argument('--content', action='store_true', help='Check the evidence gat
 mode.add_argument('--opening', action='store_true', help='Check the prologue and tutorial document.')
 mode.add_argument('--motion', action='store_true', help='Check the stage during rapid advances and overlays.')
 mode.add_argument('--props', action='store_true', help='Check evidence paper and the reel-to-reel player.')
+mode.add_argument('--orientation', action='store_true', help='Check the landscape asset fallback and return.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
@@ -40,6 +41,8 @@ elif args.motion:
     out = out / 'motion'
 elif args.props:
     out = out / 'props'
+elif args.orientation:
+    out = out / 'orientation'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
@@ -145,7 +148,7 @@ def start_new():
         tap('重新开始')
     else:
         tap('进入广播站')
-    if not args.opening:
+    if not args.opening and not args.orientation:
         finish_prologue()
 
 
@@ -183,19 +186,19 @@ def capture_after_advance(filename, rapid_taps=1, delay=0):
 def check_stage():
     assert not stage_slots()
     advance_until('actor-xu')
-    find('你来了。这盘带子是六年前最后一次排练的录音，出事以后一直锁在我柜子里。')
-    advance_until('实习生今天来收钥匙', prefix=True)
-    find('实习生今天来收钥匙，问我档案该写谁的名字。我发现广播站每换一届，就把同一句话抄到下一本交接册里。')
+    find('你来了。这盘带子是六年前最后一次排练的录音。')
+    advance_until('每届都在交接册上', prefix=True)
+    find('每届都在交接册上抄同一句话。')
     original = stage_slots('xu')
     capture('portrait-before')
     capture_after_advance('portrait-changing', delay=0.055)
-    find('留言板到现在还说，那晚是林宁自己把整段节目掐了。说得像她抢话筒，抢镜头。')
+    find('留言板到现在还说，那晚是林宁自己把整段节目掐了。')
     assert stage_slots('xu') == original
     capture('portrait-after')
     advance_until(CHOICE_TAG)
     tap('choice-ask')
-    advance_until('许舟把准备好的长消息', prefix=True)
-    find('许舟把准备好的长消息删到只剩一句，问林宁能不能先见一面。手机亮了一下，回复只有五个字：到窗边来说。')
+    advance_until('手机亮了一下', prefix=True)
+    find('手机亮了一下，回复只有五个字：到窗边来说。')
     capture_after_advance('scene-changing')
     find('走廊尽头的窗打不开。林宁站在那儿，替你扶住窗框。')
     hallway = stage_slots('ning')
@@ -207,8 +210,8 @@ def check_stage():
     verify_evidence('keep')
     find('stage-cue-mark')
     capture('cue-mark')
-    advance_until('还有十三分钟。', prefix=True)
-    find('还有十三分钟。能确认的都在这两行里了。')
+    advance_until('能确认的都在这两行', prefix=True)
+    find('能确认的都在这两行里了。')
     studio = stage_slots('xu', 'ning')
     assert studio['actor-xu'][2] == studio['actor-ning'][0]
     assert studio['actor-ning'][0] == hallway['actor-ning'][0]
@@ -297,6 +300,18 @@ assert '本地存档暂时不可用，本轮进度不会被保存。' not in tex
 if not args.stage:
     capture('home')
 start_new()
+if args.orientation:
+    find('序章 · 广播站门口 20:47')
+    tap('设置')
+    tap('预览横屏')
+    find('landscape-assets-needed')
+    capture('wide-fallback')
+    tap('返回竖屏')
+    find('序章 · 广播站门口 20:47')
+    capture('portrait-restored')
+    log('Native landscape fallback and return to the original portrait line passed.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+    sys.exit(0)
 if args.props:
     tap('tape-open')
     find('还没有可回听的片段')
@@ -391,7 +406,7 @@ assert not any(node.get('key', '').startswith('actor-') for node in layout())
 assert '许舟' not in texts() and '林宁' not in texts()
 capture('p0-narration')
 advance_until('actor-xu')
-main_line = '你来了。这盘带子是六年前最后一次排练的录音，出事以后一直锁在我柜子里。'
+main_line = '你来了。这盘带子是六年前最后一次排练的录音。'
 # Let the main line finish typing, then use the actor without advancing it.
 time.sleep(2.2)
 assert main_line in texts()
