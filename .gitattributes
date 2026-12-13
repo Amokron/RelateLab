@@ -1,0 +1,6 @@
+# Keep packaged media byte-identical across Windows and other checkouts.
+*.wav binary
+*.mp4 binary
+*.jpg binary
+*.jpeg binary
+*.png binary

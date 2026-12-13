@@ -1,0 +1,249 @@
+file,speaker,result,seconds,chars_per_second,reason
+prologue_0.wav,narration,ok,4.43,3.39,
+prologue_1.wav,narration,ok,2.50,4.80,
+prologue_2.wav,narration,ok,4.10,3.41,
+prologue_3.wav,narration,ok,3.74,3.74,
+prologue_4.wav,xu,ok,3.54,4.80,
+prologue_5.wav,xu,ok,3.45,4.64,
+prologue_6.wav,narration,ok,3.39,4.13,
+prologue_7.wav,xu,review timing,2.38,5.88,高于 5.6 字/秒
+prologue_8.wav,xu,review timing,1.39,6.47,高于 5.6 字/秒
+prologue_9.wav,narration,ok,3.05,3.61,
+prologue_10.wav,xu,ok,3.25,4.62,
+prologue_11.wav,xu,ok,3.09,4.53,
+prologue_12.wav,narration,ok,4.64,3.23,
+recording_0.wav,narration,review timing,6.30,3.17,超过 6 秒、低于 3.2 字/秒
+recording_1.wav,narration,ok,2.96,3.72,
+recording_2.wav,narration,ok,5.01,4.19,
+recording_3.wav,xu,ok,4.27,4.68,
+recording_4.wav,xu,ok,2.21,5.43,
+recording_new_label.wav,narration,ok,4.88,3.69,
+recording_new_label-2.wav,narration,ok,3.66,4.64,
+recording_new_catalogue.wav,xu,ok,3.43,4.96,
+recording_new_catalogue-2.wav,xu,review timing,1.53,6.54,高于 5.6 字/秒
+recording_new_catalogue-3.wav,xu,review timing,2.18,5.96,高于 5.6 字/秒
+recording_5.wav,xu,ok,4.79,4.59,
+recording_6.wav,xu,review timing,3.48,2.87,低于 3.2 字/秒
+recording_new_edited.wav,narration,ok,5.90,3.90,
+recording_new_edited-2.wav,narration,ok,2.52,4.37,
+recording_new_edited-3.wav,narration,ok,4.40,3.64,
+recording_new_first-listen.wav,xu,ok,3.67,4.36,
+recording_new_first-listen-2.wav,xu,ok,3.19,4.39,
+recording_new_first-listen-3.wav,xu,ok,3.14,4.46,
+recording_7.wav,xu,ok,3.84,4.17,
+recording_8.wav,xu,ok,2.55,4.71,
+recording_new_clock.wav,narration,ok,3.82,3.40,
+recording_new_archive.wav,narration,ok,4.97,3.82,
+recording_new_call.wav,xu,ok,3.57,4.48,
+recording_new_call-2.wav,xu,ok,3.55,5.07,
+recording_new_call-3.wav,xu,ok,4.13,4.12,
+recording_new_rewind.wav,narration,ok,5.01,3.59,
+recording_new_rewind-2.wav,narration,ok,4.38,3.42,
+recording_9.wav,narration,review timing,6.01,3.83,超过 6 秒
+recording_10.wav,xu,ok,1.64,4.27,
+recording_listen_0.wav,narration,review timing,7.20,3.47,超过 6 秒
+recording_listen_1.wav,narration,ok,2.51,4.38,
+recording_listen_2.wav,narration,review timing,6.57,3.81,超过 6 秒
+recording_listen_3.wav,narration,ok,1.28,4.69,
+recording_listen_4.wav,xu,ok,2.29,4.37,
+recording_listen_5.wav,xu,review timing,1.75,6.29,高于 5.6 字/秒
+recording_listen_6.wav,xu,ok,3.11,4.82,
+recording_listen_7.wav,xu,review timing,1.39,5.76,高于 5.6 字/秒
+recording_listen_new_counter.wav,narration,ok,5.62,3.91,
+recording_listen_new_counter-2.wav,narration,ok,5.40,4.63,
+hall_0.wav,narration,review timing,6.21,3.38,超过 6 秒
+hall_1.wav,ning,ok,2.43,5.35,
+hall_2.wav,ning,review timing,5.76,2.95,低于 3.2 字/秒
+hall_new_hand.wav,narration,ok,4.94,3.85,
+hall_new_hand-2.wav,narration,ok,5.02,3.78,
+hall_new_why.wav,ning,ok,4.01,3.74,
+hall_new_why-2.wav,ning,ok,4.27,3.28,
+hall_new_why-3.wav,ning,review timing,6.57,2.44,超过 6 秒、低于 3.2 字/秒
+hall_new_switch.wav,ning,ok,2.15,4.65,
+hall_new_switch-merged.wav,ning,ok,4.16,4.33,
+hall_new_switch-returned.wav,ning,review timing,5.66,3.18,低于 3.2 字/秒
+hall_new_copy.wav,narration,ok,5.92,4.05,
+hall_new_copy-2.wav,narration,ok,2.63,4.56,
+hall_new_permission.wav,ning,ok,4.39,4.33,
+hall_new_permission-2.wav,ning,ok,1.93,5.18,
+hall_new_permission-3.wav,ning,ok,3.21,4.36,
+hall_3.wav,narration,ok,4.51,3.77,
+hall_4.wav,narration,ok,3.21,4.67,
+hall_honest_new_playback.wav,narration,ok,4.96,4.23,
+hall_honest_new_playback-2.wav,narration,review timing,6.16,3.57,超过 6 秒
+hall_honest_0.wav,ning,review timing,0.97,4.12,短于 1.2 秒
+hall_honest_1.wav,ning,ok,2.52,5.16,
+hall_honest_2.wav,ning,ok,5.10,4.12,
+hall_honest_3.wav,ning,review timing,5.79,2.42,低于 3.2 字/秒
+hall_honest_new_listen-first.wav,ning,ok,5.60,3.57,
+hall_honest_new_listen-first-2.wav,ning,ok,3.23,4.64,
+hall_honest_new_listen-first-3.wav,ning,ok,2.36,3.39,
+review_new_folder.wav,narration,review timing,6.23,3.69,超过 6 秒
+review_new_folder-2.wav,narration,ok,3.99,3.76,
+review_new_compare.wav,ning,ok,3.18,3.46,
+review_new_compare-2.wav,ning,ok,1.85,4.32,
+review_new_compare-3.wav,ning,ok,3.13,3.83,
+review_new_evidence.wav,narration,ok,4.03,3.47,
+review_new_gap.wav,narration,ok,3.46,4.91,
+review_new_gap-cut.wav,narration,ok,4.35,4.60,
+review_new_gap-sign.wav,narration,ok,2.60,4.23,
+review_new_recording.wav,ning,ok,4.10,3.66,
+review_new_recording-local.wav,ning,ok,4.29,3.73,
+review_new_source.wav,narration,ok,5.24,4.01,
+review_new_source-2.wav,narration,review timing,6.28,4.14,超过 6 秒
+review_new_limit.wav,ning,ok,3.87,4.13,
+review_new_limit-2.wav,ning,ok,2.46,4.88,
+review_new_limit-3.wav,ning,ok,2.98,3.69,
+review_new_heading.wav,narration,ok,4.98,3.61,
+review_new_heading-2.wav,narration,ok,4.49,3.56,
+review_agree_new_readback.wav,narration,ok,3.88,3.61,
+review_agree_new_readback-sign.wav,narration,ok,3.47,4.03,
+review_agree_new_space.wav,ning,review timing,2.84,2.46,低于 3.2 字/秒
+review_agree_new_space-2.wav,ning,ok,5.27,3.42,
+review_agree_new_copy.wav,narration,review timing,6.05,4.30,超过 6 秒
+studio_0.wav,narration,review timing,6.83,3.37,超过 6 秒
+studio_1.wav,narration,ok,2.68,4.85,
+studio_2.wav,xu,review timing,1.69,6.51,高于 5.6 字/秒
+studio_new_separate.wav,narration,ok,4.87,4.11,
+studio_new_separate-2.wav,narration,review timing,6.72,3.57,超过 6 秒
+studio_3.wav,ning,ok,4.90,3.27,
+studio_4.wav,xu,ok,2.90,4.48,
+studio_new_draft.wav,xu,ok,3.52,4.26,
+studio_new_draft-2.wav,xu,ok,1.60,4.38,
+studio_new_draft-3.wav,xu,ok,3.48,4.02,
+studio_new_draft-4.wav,xu,review timing,1.32,6.06,高于 5.6 字/秒
+studio_new_practice.wav,narration,ok,4.89,3.89,
+studio_new_practice-gap.wav,narration,ok,4.68,3.85,
+studio_new_breath.wav,ning,ok,3.44,3.78,
+studio_new_breath-sign.wav,ning,ok,3.76,3.72,
+studio_5.wav,ning,review timing,5.78,3.11,低于 3.2 字/秒
+studio_6.wav,ning,ok,1.37,3.65,
+studio_new_stop.wav,narration,ok,4.91,4.07,
+studio_new_stop-2.wav,narration,ok,4.61,4.34,
+studio_new_stop-3.wav,narration,ok,2.68,4.48,
+studio_new_control.wav,xu,review timing,1.91,5.76,高于 5.6 字/秒
+studio_new_control-2.wav,xu,ok,3.93,3.82,
+studio_new_fader.wav,narration,review timing,6.92,3.61,超过 6 秒
+studio_new_fader-2.wav,narration,ok,2.85,4.56,
+studio_7.wav,narration,ok,3.91,3.32,
+studio_new_agreed.wav,ning,ok,2.44,4.92,
+studio_new_agreed-end.wav,ning,ok,4.27,3.98,
+studio_8.wav,narration,ok,3.53,4.53,
+studio_air_0.wav,ning,review timing,0.62,1.61,短于 1.2 秒、低于 3.2 字/秒
+studio_air_1.wav,narration,ok,4.33,3.70,
+studio_air_2.wav,ning,ok,1.60,5.00,
+studio_air_3.wav,ning,ok,2.82,5.32,
+studio_air_4.wav,xu,review timing,1.67,5.99,高于 5.6 字/秒
+studio_air_5.wav,narration,review timing,5.45,2.75,低于 3.2 字/秒
+aired_0.wav,narration,ok,3.75,3.20,
+aired_1.wav,narration,ok,2.60,5.00,
+aired_2.wav,narration,ok,4.90,4.08,
+aired_3.wav,narration,ok,3.87,3.36,
+aired_new_signal.wav,narration,ok,4.59,3.70,
+aired_new_signal-2.wav,narration,ok,5.01,3.39,
+aired_new_signal-3.wav,narration,ok,3.33,5.11,
+aired_new_leave.wav,narration,ok,4.89,3.89,
+aired_new_leave-2.wav,narration,review timing,6.30,4.29,超过 6 秒
+aired_4.wav,narration,ok,5.82,3.44,
+aired_5.wav,narration,ok,3.65,3.29,
+aired_6.wav,xu,review timing,2.00,6.00,高于 5.6 字/秒
+aired_new_clip.wav,narration,review timing,7.16,3.49,超过 6 秒
+aired_new_clip-2.wav,narration,review timing,6.34,4.10,超过 6 秒
+aired_new_erase.wav,xu,ok,3.86,4.66,
+aired_new_erase-2.wav,xu,ok,2.99,5.35,
+aired_new_erase-3.wav,xu,review timing,1.98,6.57,高于 5.6 字/秒
+aired_new_erase-4.wav,xu,ok,3.46,4.05,
+aired_7.wav,narration,review timing,7.16,3.77,超过 6 秒
+aired_8.wav,narration,review timing,6.62,3.93,超过 6 秒
+studio_read_0.wav,ning,review timing,1.10,3.64,短于 1.2 秒
+studio_read_1.wav,ning,ok,4.43,3.61,
+studio_read_2.wav,xu,review timing,1.28,6.25,高于 5.6 字/秒
+statement_0.wav,narration,ok,3.75,3.20,
+statement_1.wav,narration,review timing,7.28,3.71,超过 6 秒
+statement_2.wav,ning,review timing,4.76,3.15,低于 3.2 字/秒
+statement_new_edit.wav,narration,ok,2.91,4.12,
+statement_new_edit-strike.wav,narration,ok,3.84,3.91,
+statement_new_edit-read.wav,narration,ok,4.85,3.92,
+statement_3.wav,narration,review timing,4.61,3.04,低于 3.2 字/秒
+statement_4.wav,narration,ok,3.28,5.18,
+statement_new_responses.wav,narration,ok,2.90,4.83,
+statement_new_responses-2.wav,narration,ok,2.92,5.14,
+statement_new_responses-3.wav,narration,ok,3.47,4.90,
+statement_new_handback.wav,xu,review timing,2.17,6.45,高于 5.6 字/秒
+statement_new_handback-2.wav,xu,ok,4.37,5.03,
+statement_5.wav,narration,review timing,6.69,3.74,超过 6 秒
+statement_6.wav,narration,ok,2.99,4.01,
+statement_new_lock.wav,ning,review timing,7.75,2.71,超过 6 秒、低于 3.2 字/秒
+statement_new_lock-2.wav,ning,review timing,2.61,3.07,低于 3.2 字/秒
+statement_7.wav,narration,ok,4.04,3.71,
+statement_8.wav,narration,ok,3.88,3.87,
+studio_invite_0.wav,ning,ok,3.21,3.43,
+studio_invite_1.wav,narration,review timing,3.41,2.35,低于 3.2 字/秒
+studio_invite_2.wav,ning,review timing,0.74,1.35,短于 1.2 秒、低于 3.2 字/秒
+studio_invite_3.wav,ning,ok,1.20,4.17,
+studio_invite_4.wav,ning,ok,4.66,4.29,
+review_keep_new_fold.wav,narration,review timing,6.93,4.04,超过 6 秒
+review_keep_new_fold-2.wav,narration,ok,2.44,4.51,
+review_keep_new_carry.wav,ning,ok,5.31,3.77,
+review_keep_new_carry-2.wav,ning,ok,2.24,4.91,
+review_keep_new_return.wav,narration,review timing,6.98,3.58,超过 6 秒
+review_keep_new_return-2.wav,narration,ok,3.45,4.06,
+studio_new_pending.wav,ning,ok,1.83,4.37,
+studio_new_pending-end.wav,ning,ok,2.39,5.02,
+review_index_new_trace.wav,narration,ok,5.27,3.80,
+review_index_new_trace-2.wav,narration,ok,4.01,5.24,
+review_index_new_hold.wav,ning,ok,5.09,3.54,
+review_index_new_hold-2.wav,ning,ok,3.64,3.57,
+review_index_new_hold-3.wav,ning,ok,3.68,3.26,
+review_index_new_distance.wav,narration,review timing,6.53,3.52,超过 6 秒
+review_index_new_distance-2.wav,narration,ok,1.39,4.32,
+studio_new_indexed.wav,ning,ok,2.39,3.77,
+studio_new_indexed-end.wav,ning,ok,4.31,3.94,
+hall_scope_0.wav,ning,ok,1.42,4.93,
+hall_scope_1.wav,narration,ok,3.81,3.67,
+hall_scope_2.wav,ning,review timing,5.83,2.57,低于 3.2 字/秒
+hall_scope_3.wav,ning,ok,3.93,4.33,
+hall_scope_new_offer.wav,ning,ok,5.13,3.70,
+hall_scope_new_offer-2.wav,ning,ok,3.50,4.57,
+hall_scope_new_offer-3.wav,ning,ok,2.18,5.05,
+voice_0.wav,narration,ok,3.75,3.20,
+voice_1.wav,ning,ok,2.69,3.35,
+voice_2.wav,ning,ok,3.29,4.25,
+voice_3.wav,ning,ok,3.38,3.55,
+voice_new_precision.wav,ning,ok,3.73,4.02,
+voice_new_precision-cut.wav,ning,ok,3.04,4.61,
+voice_new_precision-files.wav,ning,ok,3.21,3.74,
+voice_new_pause.wav,narration,review timing,6.46,3.56,超过 6 秒
+voice_new_pause-2.wav,narration,review timing,6.18,3.24,超过 6 秒
+voice_new_close.wav,ning,ok,2.52,3.97,
+voice_new_close-2.wav,ning,ok,2.73,5.49,
+voice_4.wav,narration,review timing,6.01,4.16,超过 6 秒
+voice_new_response.wav,narration,ok,4.91,3.87,
+voice_new_response-2.wav,narration,ok,3.34,5.39,
+voice_new_response-3.wav,narration,ok,3.00,5.00,
+voice_new_work.wav,xu,ok,4.19,3.82,
+voice_new_work-2.wav,xu,ok,1.93,4.66,
+voice_new_work-3.wav,xu,ok,3.02,4.97,
+voice_5.wav,narration,review timing,6.25,4.16,超过 6 秒
+voice_6.wav,narration,review timing,3.15,3.17,低于 3.2 字/秒
+voice_7.wav,narration,ok,4.08,3.68,
+voice_8.wav,narration,ok,4.11,4.14,
+hall_push_0.wav,ning,review timing,1.01,2.97,短于 1.2 秒、低于 3.2 字/秒
+hall_push_1.wav,ning,review timing,3.61,3.05,低于 3.2 字/秒
+hall_push_new_space.wav,narration,ok,5.63,4.44,
+hall_push_new_space-2.wav,narration,ok,1.78,3.37,
+hall_push_2.wav,narration,review timing,6.79,3.53,超过 6 秒
+hall_push_new_minimum.wav,ning,ok,2.82,4.96,
+hall_push_new_minimum-2.wav,ning,ok,4.42,3.62,
+recording_timeline_0.wav,narration,ok,4.75,4.63,
+recording_timeline_1.wav,xu,ok,4.47,4.03,
+recording_timeline_2.wav,xu,ok,4.17,3.84,
+recording_timeline_new_detail.wav,narration,review timing,6.04,3.97,超过 6 秒
+recording_timeline_new_detail-2.wav,narration,ok,2.76,4.71,
+recording_timeline_new_detail-3.wav,narration,ok,3.25,4.92,
+recording_ask_0.wav,narration,ok,4.85,3.71,
+recording_ask_1.wav,narration,ok,2.50,4.00,
+recording_ask_2.wav,xu,ok,0.50,,
+recording_ask_3.wav,xu,ok,5.11,3.91,
+recording_ask_new_message.wav,narration,review timing,6.39,4.07,超过 6 秒
+recording_ask_new_message-2.wav,narration,ok,5.18,3.47,

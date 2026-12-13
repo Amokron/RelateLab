@@ -2478,5 +2478,75 @@
     "emotion": "平静",
     "stress": "",
     "pause": false
+  },
+  {
+    "key": "synopsis_0",
+    "speaker": "narration",
+    "text": "六年前，校园广播站在一次直播中途断了线。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "synopsis_1",
+    "speaker": "narration",
+    "text": "那晚之后，交接册上的「事故原因」一直空着。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "交接册",
+    "pause": false
+  },
+  {
+    "key": "synopsis_2",
+    "speaker": "narration",
+    "text": "许舟留着那晚的原带，想趁最后一期把它播出去。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "原带",
+    "pause": false
+  },
+  {
+    "key": "synopsis_3",
+    "speaker": "narration",
+    "text": "林宁回到广播站，她只想知道哪些话会被公开。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "synopsis_4",
+    "speaker": "narration",
+    "text": "你是负责最后一晚交接的实习值班。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "synopsis_5",
+    "speaker": "narration",
+    "text": "二十二点，广播站断电；最后一期只剩一小时。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
+  },
+  {
+    "key": "synopsis_6",
+    "speaker": "narration",
+    "text": "先听、先问，还是先替他们决定——留下谁的声音，由你来说。",
+    "expression": "neutral",
+    "scene": "故事梗概",
+    "emotion": "平静",
+    "stress": "",
+    "pause": false
   }
 ]

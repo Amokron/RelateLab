@@ -15,3 +15,11 @@
 .env
 /verification/local/
 verification/voice.config.json
+
+# Abandoned 3D prototypes are outside the 2D course release.
+/assets3d/
+/docs/Blender.md
+*.pfx
+*.key
+*.keystore
+.env.*

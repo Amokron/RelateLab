@@ -23,6 +23,7 @@ registerHooks({
 
 const { sceneFor } = await import('../entry/src/main/ets/game/Story.ets');
 const { FACTS } = await import('../entry/src/main/ets/game/Facts.ets');
+const { SYNOPSIS } = await import('../entry/src/main/ets/game/Synopsis.ets');
 const { newGame, currentLine, voiceKey, advance, canChoose, choose } =
   await import('../entry/src/main/ets/game/Game.ets');
 
@@ -60,7 +61,10 @@ const emotions = {
 };
 const stressWords = ['设备故障', '交接册', '原带', FACTS.micChannel, '直播线路', '停播',
   '节目单', '值班记录', '确认', '签字', '暂停', '钥匙'];
-const all = [...entries.values()].map((line) => ({
+const synopsisLines = SYNOPSIS.map(({ voiceKey, text }) => ({
+  key: voiceKey, speaker: 'narration', text, expression: 'neutral', scene: '故事梗概'
+}));
+const all = [...entries.values(), ...synopsisLines].map((line) => ({
   ...line,
   emotion: emotions[line.expression],
   stress: stressWords.find((word) => line.text.includes(word)) ?? '',
