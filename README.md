@@ -1,90 +1,80 @@
 # RelateLab · 停播前一小时
 
-面向《移动应用开发基础》期末大作业主题一的 HarmonyOS 互动短篇。玩家在校园广播站停播前一小时里处理一盘旧录音。支持、尊重边界或越界的操作会更新人物的信任、披露意愿与边界开放度，改变角色愿意说的话、愿意做的决定，以及最后留下的结局。
+六年前，校园广播站的一次直播突然中断。今晚十点，广播站将永久断电。许舟想把原带播出去，林宁只想知道谁会听到后半段。作为最后一晚的实习值班员，你要先查清话筒暂停与线路切断之间的三分钟，再决定最后一期节目里留下谁的声音。
 
-当前工程为**成品化改造版**。序章介绍钥匙交接和空白的事故原因，三幕保留四次决定和三种结局。单条路径有 146–158 个短句节拍。玩家可以翻看纸面节目单和值班记录，并回听已经解锁的卷带片段。新版人物对白和旁白等待 MiniMax 音频，流程可以完整以文字游玩。
+**《移动应用开发基础》主题一 · 交互式剧情探索与多分支决策系统**　｜　个人项目 [Amokron](https://github.com/Amokron)　｜　HarmonyOS · ArkTS · ArkUI
 
-- ArkTS 规则与 ArkUI 界面，三幕正文 + 三条结局分支。
-- 每句人物对白有独立音频编号，切句时前一句立即停止；静音、缺音频、连续点击都不会卡住剧情。
-- Preferences 自动存档到**当前对白行**。结束进程后重启，可回到同一句继续。
-- 两张 AI 插画背景，两个角色各有三张现成表情图。五个新表情状态可复用原图，也可按文件名接入独立立绘。 [美术来源](docs/Art.md) · [新增表情生成清单](docs/ExpressionPrompts.md) · [配音说明](docs/Voice.md)
+[**观看模拟器操作实录（MP4，2 分 49 秒）**](https://raw.githubusercontent.com/Amokron/RelateLab/main/docs/demo/relatelab-emulator.mp4) · [仓库内下载与时间索引](docs/demo/README.md) · [需求说明](Software_Requirements.md) · [逻辑测试](verification/results.txt) · [模拟器记录](verification/emulator-results.txt)
 
-[软件需求说明书](Software_Requirements.md) · [模拟器验收日志](verification/emulator-results.txt)
+[![横屏第三幕，许舟与林宁等待值班员做出最后的决定。点击打开操作录屏](docs/demo/wide-invite.jpg)](https://raw.githubusercontent.com/Amokron/RelateLab/main/docs/demo/relatelab-emulator.mp4)
 
-> 仓库中的截图与录屏取自 `fbf0424` 样稿。新版本可以通过本地模拟器脚本重新采集。 [样稿资料](docs/demo)
+> 操作实录是 API 17 模拟器的无声节选，圆环标明点按位置。01:20 是关闭进程到恢复同一句的连续画面，01:39 起对比第三次选择改变后的结果。游戏内有普通话配音和带声音的片头。
 
-## 功能
+## 如何运行
 
-| 模块 | 行为 |
-| --- | --- |
-| 首页 | 继续收听（有存档）、从头开始、结局收集进度。覆盖进度前确认。 |
-| 舞台 | 人物在固定的列内动作、倾听和换表情。雨、窗光、台灯和缓慢推镜随场景呈现，打开覆盖层暂停环境画布。 |
-| 对白 | 发言侧用尾巴与姓名签标识。短句收起多余高度，长句可在气泡里滚动。轻点空白或底部按钮补全当前句，再点进入下一句。旁白气泡省去姓名签和尾巴。 |
-| 核对线索 | 第二幕可展开纸面节目单和值班记录，核对两处操作及签字。核对决定会影响终幕的回应或结局。 |
-| 卷带机 | 回听已解锁片段时可观察卷盘、计数和电平，支持暂停、停止和倒带。关闭面板立即结束播放。 |
-| 横屏 | 已预设 28%／44%／28% 三段式布局和底部通栏。缺少宽背景时给出竖屏游玩提示。 |
-| 角色互动 | 轻点已出场的角色会收到一句插话，再点任意区域回到当前句。长按打开角色卡。插话和角色卡保持当前剧情与存档进度。 |
-| 选项 | 段尾出现三张行动卡，显示行动与代价提示。选择后先播回应，再推进。 |
-| 语音 | 人物对白和旁白可按文件名接入音频。切句、静音、退出和角色插话会停止当前音频。已接入音频的句子在自动模式下播完后再继续。 |
-| 记录 | 回看已读内容与已做选择，按幕分组，只读不改状态。 |
-| 存档 | 每次推进与选择后写入 Preferences，恢复时回放校验。v3 恢复到原幕开头并提示重读。 |
-| 结局 | 三条：林宁亲自说、代读核对文字、把原录音播出去。已解锁结局跨存档保留。 |
+1. 在 Windows 安装 DevEco Studio 和 HarmonyOS SDK 5.0.5（API 17）。本次验证使用 DevEco Studio 5.0.13.240、Hvigor 5.0.5 和 API 17 手机模拟器。使用不含中文的项目路径。
+2. 克隆整个仓库，在 DevEco Studio 打开包含 `build-profile.json5` 的根目录，等待工程同步。
 
-## 开发环境和运行方法
+   ```powershell
+   git clone https://github.com/Amokron/RelateLab.git D:\HarmonyOS\RelateLab
+   ```
 
-使用 DevEco Studio 5.0.13.240、HarmonyOS SDK 5.0.5（API 17）、Hvigor 5.0.5。Windows 上请克隆到 ASCII 路径，如 `D:\HarmonyOS\RelateLab`。当前 Hvigor 版本会拒绝中文工程路径。
+3. 在 Device Manager 启动 API 17 手机模拟器，选择 `entry` 模块并运行。首次构建会在本地还原两段片头并校验 SHA-256，不用 Git LFS、合成服务或素材制作工具。真机调试需自行配置签名，仓库没有签名材料。
+4. 轻点「进入广播站」。第一次进入会播放 52 秒片头，可暂停或跳过。接过钥匙，翻开交接册，再进入第一幕。有进度时点「继续收听」可回到当前句。
 
-1. 在 DevEco Studio 打开仓库根目录并等待项目同步。
-2. 通过 Device Manager 启动 HarmonyOS 5.0.5（API 17）手机模拟器。
-3. 运行 `entry` 模块。仓库不包含签名材料；安装到真机时在 DevEco Studio 配置自己的调试签名。
-4. 首页进入广播站。依次选「先问一句：她愿意吗」「坦白你听见了什么」。看完两份记录后，分别尝试「把两处操作分开写，请她确认」和「先做内部备忘，稿子回去再定」。两轮的终幕都选择「请林宁自己说」，比较她的回应与结局。
-
-命令行构建（复用 DevEco 自带工具链）：
+在已经配置好 DevEco 工具链的终端中，也可以从项目根目录执行以下命令。输出为 `entry/build/default/outputs/default/entry-default-unsigned.hap`。
 
 ```powershell
-$env:DEVECO_SDK_HOME = 'D:\DevEco Studio\sdk'
-$env:JAVA_HOME = 'D:\DevEco Studio\jbr'
-$env:Path = "D:\DevEco Studio\jbr\bin;D:\DevEco Studio\tools\node;D:\DevEco Studio\tools\ohpm\bin;$env:Path"
 hvigorw --mode module -p product=default -p module=entry@default assembleHap --no-daemon
 ```
 
-## 验证
+## 交互与画面
+
+| 首页 | 逐句对白 | 行动选择 | 查阅原件 |
+|:---:|:---:|:---:|:---:|
+| [![首页](docs/demo/home.jpg)](docs/demo/home.jpg) | [![林宁在走廊回应](docs/demo/ning.jpg)](docs/demo/ning.jpg) | [![许舟和三个选项](docs/demo/scene.jpg)](docs/demo/scene.jpg) | [![节目单](docs/demo/program.jpg)](docs/demo/program.jpg) |
+
+- **读对白**。点整个对白框可推进，遇到选择时先显示行动卡。可重听、静音、自动播放或回看记录。退到后台会停止当前语音。
+- **了解角色**。轻点人物查看插话，长按看角色卡，关闭后回到原句。两人各有三张完整 2D 立绘，表情切换配合短时动作。正文不使用局部口型贴图。
+- **核对线索**。先看节目单，再对照值班记录。两份都看过才能继续。卷带机能播放已解锁片段，支持停止、倒带和回听。
+- **切换方向**。首页和播放设置均可切换。横竖屏分别使用独立背景和片头，横屏将对白与行动卡分放两侧。
+- **保留进度**。从第一幕起，推进或选择会更新 Preferences 单存档。读档时回放选择历史并核对行号与关系数值。存档损坏会提示重开，开新局保留已收集的结局。
+
+## 同一句邀请为何有不同结果
+
+序章之后有三幕，四轮选择各有三项，共 81 种组合。林宁使用 `reserved` 配置，许舟使用 `warm` 配置。选项可触发支持、尊重边界或越界事件。系统计算信任 T、披露意愿 D 和边界开放度 B。邀请林宁自己说时，只有更新后的 **T ≥ 0.256 且 B ≥ 0.1535** 才能进入她亲自发言的结局。
+
+两轮都先选「先问一句：她愿意吗」和「坦白你听见了什么」，核对两份记录后只改变第三次决定，最后都选「请林宁自己说」。
+
+| 第三次决定 | 邀请后 T | 邀请后 B | 最终结果 |
+| --- | ---: | ---: | --- |
+| 把两处操作分开写，请她确认 | 0.26769 | 0.15388 | [把自己的声音留下](docs/demo/voice.jpg) |
+| 先做内部备忘，稿子回去再定 | 0.26528 | 0.15204 | [把余下的事留在档案袋里](docs/demo/statement.jpg) |
+
+两轮信任都够，只有第一轮的边界开放度达到门槛。第二轮林宁会说「但不是今晚。」直接选择「让许舟把录音放出去」会进入第三个结局[所有人都听见了](docs/demo/aired.jpg)。
+
+## 复验
+
+安装 Node.js 24 后，在仓库根目录运行。测试直接加载工程中的纯 ArkTS 模块，存储测试仅替换平台 Preferences 接口。ArkUI 布局和实际持久化另用模拟器验证。
 
 ```powershell
-node --disable-warning=ExperimentalWarning verification/check.mjs
+node --disable-warning=ExperimentalWarning verification/check.mjs --audio-ready
 ```
 
-- 纯逻辑覆盖 12 句插话、立绘回退、8 组 Python 规则对照、81 条选项组合、12238 个存档恢复点及 248 个对白和旁白编号。
-- `hvigorw assembleHap` 可生成 HAP。本机 API 17 模拟器支持安装构建生成的未签名包。真机请按设备要求配置调试签名。
-- 在模拟器安装 HAP 后可运行 `python verification/emulator_check.py <hdc.exe> <设备标识>`。脚本覆盖角色交互、重启后继续收听及三条结局路线，截图和日志输出到 `verification/local/`。
-- 360×780 与 412×915 两套 API 17 模拟器屏幕配置都已检查首页、旁白、三张行动卡和两侧发言气泡。可在对应配置上加 `--screen 360x780` 或 `--screen 412x915` 复测。
-- 添加 `--opening`、`--motion` 或 `--props`，可分别复测序章教学、连续推进与覆盖层暂停、纸面记录与卷带机。证据保存在 `verification/local/`。
-- 添加 `--content` 可复测两份资料的阅读门槛、重启恢复和只改核对决定的两条路线。截图保存在 `verification/local/expanded/`。
-- 配音与美术交接见 [配音说明](docs/Voice.md)、[逐句节奏表](docs/VoiceDirection.md)、[3/4 身立绘提示](docs/ActorPrompts.md)、[横屏背景提示](docs/BgPrompts.md)及[布局评审页](design/harness.html)。
+- 8 个 Python 对照样例，81 条路线，12,238 个状态编解码检查点。三种结局分别有 7、47、27 条路径。检查点包含重复前缀和序章，不等同于设备写盘次数。
+- 覆盖精确阈值、非法选项、旧版迁移、伪造存档、首次及覆盖写盘失败。[模块测试日志](verification/results.txt) · [模拟器重现步骤](docs/demo/README.md)
+- 248 条剧情对白与旁白均附 WAV。独立梗概的七屏为文字卡，语音可选。[片头与包内资源校验](verification/media-results.txt) · [配音清单](docs/VoiceDirection.md) · [时长和字速质检](verification/voice-qc.csv)
 
-## 目录
+## 工程位置
 
-```
-entry/src/main/ets/
-  pages/Index.ets        首页、舞台、对白、选项、记录、结局
-  components/StageActor.ets  立绘与角色手势
-  components/StageImage.ets  舞台图片淡换
-  game/Story.ets         场景、台词、选项、反应、结局文本
-  game/Performance.ets  出场、表情映射与角色卡内容
-  game/Game.ets          逐句推进、选择、结局判定、存档编解码
-  game/Relationship.ets  Relationship Engine v1.12 角色状态更新子集
-  game/SaveSlot.ets      Preferences 存档与结局收集
-  game/Audio.ets         AVPlayer 语音与环境音
-entry/src/main/resources/rawfile/
-  voice/v4/              新版对白与旁白的 WAV（待接入）
-  tape/                  已打包的两段磁带试听
-  audio/rain_loop.wav    雨声循环
-verification/            逻辑测试、素材脚本、模拟器脚本
-docs/                    美术与配音说明、截图与录屏
-```
+| 模块 | 文件与职责 |
+| --- | --- |
+| 入口与页面 | [EntryAbility](entry/src/main/ets/entryability/EntryAbility.ets) 加载主页面，[Index](entry/src/main/ets/pages/Index.ets) 管理界面状态、手势、方向和生命周期 |
+| 情节与规则 | [Story](entry/src/main/ets/game/Story.ets) 定义内容，[Game](entry/src/main/ets/game/Game.ets) 执行选择与回放，[Relationship](entry/src/main/ets/game/Relationship.ets) 计算状态变化 |
+| 线索与表现 | [Facts](entry/src/main/ets/game/Facts.ets)、[Props](entry/src/main/ets/game/Props.ets) 维护时间与道具，[components](entry/src/main/ets/components) 管理舞台、立绘、梗概和片头 |
+| 本地服务 | [SaveSlot](entry/src/main/ets/game/SaveSlot.ets) 写入进度和收集记录，[Audio](entry/src/main/ets/game/Audio.ets) 用 AVPlayer 播放逐句语音 |
+| 制作和测试 | [2D 片头与重建步骤](assets2d/README.md) · [美术来源](docs/Art.md) · [语音制作](docs/Voice.md) · [验证脚本](verification/) |
 
-## 算法与素材
+## 来源与分工
 
-关系更新沿用 Relationship Engine v1.12 的角色状态更新分支，选取信任 T、披露意愿 D、边界开放 B 三个维度与 `support`、`boundary_respect`、`boundary_violation` 三种事件；预写选项直接产生结构化输入，可靠性与门控取 1。允许林宁亲自发言的条件是 `T ≥ 0.256 且 B ≥ 0.1535`，只有先尊重过她的范围才能达到。
-
-磁带试听由旧版普通话音频滤波并叠加底噪生成，运行时离线播放。新版 MiniMax 音色由用户试听后选定。现有胸像按原裁切显示，配有统一锚点的 3/4 身立绘到位后采用交叉淡入。 [美术来源](docs/Art.md)
+本项目由 Amokron 负责选题、角色与交互设计、规则移植、工程集成和验收。关系模型取自人格实验室 Relationship Engine v1.12 的角色更新子集，剧情使用预写事件和回应，游戏全程可离线运行。插画由 ImageGen 辅助生成，普通话配音由 MiniMax 合成，Codex 辅助编程、排错、测试与文档整理。

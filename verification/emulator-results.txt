@@ -1,4 +1,74 @@
-确认结束旧进程 PID 5787
-重启后恢复第三幕和上一轮人物回应，新进程 PID 5887
-和林宁核对片段，只发她同意的内容 → 相同选项「邀请林宁亲自说明当晚发生了什么」 → 把自己的声音留下
-先把原录音发到站内群，尽快请大家核对 → 相同选项「邀请林宁亲自说明当晚发生了什么」 → 把余下的事留在档案袋里
+RelateLab | 2026-12-13 | DevEco Studio 5.0.13.240, target 5.0.5 (API 17)
+Test installation only: com.amokron.relatelab.rigqa1213 (same ArkTS source, separate bundle name)
+Portrait 1260 x 2720 / landscape 2720 x 1260. Time values below are seconds from the start of each run.
+
+[Recording A] ask / honest / agree / invite
+2.301 capture home
+24.638 capture briefing
+52.557 capture handover
+68.530 capture aside
+75.434 capture role
+81.368 capture history
+121.560 click choice-ask 630 2113
+160.946 click choice-honest 630 1771
+186.429 capture program
+194.134 capture control
+215.395 click choice-agree 630 1771
+262.343 click choice-invite 630 2123
+265.208 capture before
+266.311 force-stop 2510
+267.535 relaunch
+268.590 new pid 22671
+271.434 click 继续收听 630 2100
+274.087 capture after
+275.054 resumed same line without advancing 2510 -> 22671
+309.522 PASS ask/honest/agree/invite -> voice
+Line before force-stop and first restored line: 如果我讲到一半，停下来呢？
+
+[Recording B] ask / honest / keep / invite
+71.829 click choice-ask 630 2113
+106.478 click choice-honest 630 1771
+132.382 force-stop 22671
+134.706 new pid 2423
+142.118 PASS mandatory evidence gate after restart 22671 -> 2423
+171.298 click choice-keep 630 1947
+221.275 click choice-invite 630 2123
+229.791 at 但不是今晚。
+230.393 capture decline
+262.653 PASS ask/honest/keep/invite -> statement
+Checked the evidence gate before opening either record, after opening one record, and again after a restart.
+
+[Recording C] listen / honest / keep / air
+6.059 click 切换横屏 1077 2480
+12.778 capture synopsis
+57.247 capture locked
+101.510 click choice-listen 2106 735
+118.223 capture tape
+127.564 PASS locked -> play 00:02 -> stop 00:04 -> rewind 00:00
+156.177 click choice-honest 2106 735
+199.484 click choice-keep 2106 897
+215.988 capture wide-studio
+250.347 click 返回竖屏 1360 1016
+254.625 PASS switched back with fourth decision intact
+255.507 click choice-air 630 1771
+291.230 PASS listen/honest/keep/air -> aired
+294.175 capture collected
+295.061 PASS all 3 endings unlocked
+
+[Separate replay] python verification/emulator_check.py <hdc> <target> --bundle com.amokron.relatelab.rigqa1213 --course
+5122 -> 8336: restored 如果我讲到一半，停下来呢？ without advancing.
+ask/honest/agree/invite -> 把自己的声音留下
+ask/honest/keep/invite -> 把余下的事留在档案袋里
+listen/honest/keep/air -> 所有人都听见了. Collection 3/3.
+
+[Separate replay] --orientation
+Landscape prologue, choice layout, tape controls and return to the same line in portrait passed.
+
+[Isolated invalid save] chapter-v1 = {
+2.998 PASS malformed JSON in chapter-v1: notice on home, invalid continue unavailable.
+37.333 PASS new game, two-way read of recording/0 and restart after corrupt save.
+37.819 Isolated fixture restored to its original three-ending state.
+Home message: 上次存档无法读取，可以重新开始。
+
+Images, video and commands: docs/demo/README.md
+Rule fixtures and storage fault injection: verification/results.txt

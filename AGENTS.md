@@ -26,11 +26,9 @@ hvigorw --mode module -p product=default -p module=entry@default assembleHap --n
 # 逻辑测试（Node 24）
 node --disable-warning=ExperimentalWarning verification/check.mjs
 
-# 台词清单 / 重新配音 / 雨声
+# 更新配音清单与本地核查
 node --disable-warning=ExperimentalWarning verification/voice-manifest.mjs
-$env:PYTHONPATH = '<edge-tts 目录>'; $env:FFMPEG = '<ffmpeg.exe>'
-python verification/tts.py
-python verification/ambience.py
+python verification/minimax.py --qa
 ```
 
 ## 代码地图
@@ -39,7 +37,7 @@ python verification/ambience.py
 - `entry/src/main/ets/game/Game.ets`：纯逻辑。逐句推进、选项校验、结局判定、存档编解码、对白记录重建、`voiceKey`。
 - `entry/src/main/ets/game/Relationship.ets`：Relationship Engine v1.12 子集，不要为了让剧情「更爽」私改公式。
 - `entry/src/main/ets/pages/Index.ets`：唯一页面，首页 / 舞台 / 对白 / 选项 / 记录 / 结局。
-- `entry/src/main/ets/game/Audio.ets`：AVPlayer 语音与环境音，按请求编号失效旧播放。
+- `entry/src/main/ets/game/Audio.ets`：AVPlayer 逐句语音，按请求编号失效旧播放。
 - `verification/`：不参与打包，但必须与代码同步更新。
 
 ## 改动流程
@@ -60,7 +58,9 @@ python verification/ambience.py
 - 首页、对白、选项、记录、结局五种界面在 360×780 到 480×1040 之间不溢出。
 - README 与报告里的说法能在当前代码或测试输出里找到依据。
 
-## 未完成 / 下一优先级
+## 12 月 8 日历史评审记录
+
+下列清单保留最初评审语境。当前功能与证据以 [README](README.md) 和[运行记录](docs/demo/README.md)为准。片头由 Hvigor 在收集资源前自动还原，原始分段位于 assets2d/film。
 
 1. 在模拟器或真机复测逐句对话版，补新截图与录屏（现有截图是 `fbf0424` 样稿）。
 2. 场景只有两张背景，第三幕仍复用录音室；按《新版制作规格》补「决定与行动」场景与道具状态。
