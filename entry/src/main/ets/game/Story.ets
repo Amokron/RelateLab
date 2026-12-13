@@ -1,5 +1,5 @@
 import type { RelationshipEvent } from './Relationship';
-import type { Expression } from './Performance';
+import type { ActorAction, Expression } from './Performance';
 import { FACTS, clockText, MIC_MINUTES, GAP_MINUTES } from './Facts';
 
 /**
@@ -14,6 +14,7 @@ export interface Line {
   prop: string;
   /** Stable suffix for a line added after the original voice assets. */
   cue?: string;
+  action?: ActorAction;
 }
 
 export interface Choice {
@@ -63,8 +64,8 @@ function endingLine(speaker: string, text: string, expression: Expression): Line
 }
 
 function beat(cue: string, speaker: string, text: string, expression: Expression = 'neutral',
-  prop: string = ''): Line {
-  return { cue: cue, speaker: speaker, text: text, expression: expression, prop: prop };
+  prop: string = '', action: ActorAction = 'steady'): Line {
+  return { cue: cue, speaker: speaker, text: text, expression: expression, prop: prop, action: action };
 }
 
 export interface Evidence {
@@ -92,7 +93,7 @@ const PROLOGUE: Scene = {
     nar(`${clockText(FACTS.prologue)}，广播站的灯还亮着。`),
     nar('你是刚接手一周的实习值班。'),
     nar('今夜以后，广播站归入学校档案馆。'),
-    nar('你口袋里的钥匙，今晚就要交回去。'),
+    narProp('你口袋里的钥匙，今晚就要交回去。', 'thunder'),
     xu(`${clockText(FACTS.powerCut)}物业拉闸，记得在那之前交钥匙。`, 'neutral'),
     xu('最后一期节目和交接册，今晚都得落款。', 'guarded'),
     nar('许舟抱着一盘用纸绳捆好的磁带。'),
@@ -119,7 +120,7 @@ const RECORDING: Scene = {
     nar('断开直播线、交还钥匙、把最后一卷磁带装进档案袋。'),
     xu('你来了。这盘带子是六年前最后一次排练的录音。', 'neutral'),
     xu('出事以后一直锁在我柜子里。', 'neutral'),
-    beat('label', 'narration', '他把磁带平放在你面前。纸盒上有两道日期。'),
+    beat('label', 'narration', '他把磁带平放在你面前。纸盒上有两道日期。', 'neutral', 'thunder'),
     beat('label-2', 'narration', '靠近盒口的那道被指腹磨得只剩一个「九」。'),
     beat('catalogue', 'xu', '你来收钥匙时，问过我档案该写谁的名字。'),
     beat('catalogue-2', 'xu', '广播站已经换了好几届。'),
@@ -129,7 +130,7 @@ const RECORDING: Scene = {
     beat('edited', 'narration', '许舟开了留言板的旧页面。最早那条帖子只剩半张截图。'),
     beat('edited-2', 'narration', '转发的人把「话筒」写成「直播」'),
     beat('edited-3', 'narration', '往后翻，没人再问那是不是同一个开关。'),
-    beat('first-listen', 'xu', '我那晚在楼下搬音箱，没看见她按开关。', 'thinking'),
+    beat('first-listen', 'xu', '我那晚在楼下搬音箱，没看见她按开关。', 'thinking', '', 'turnAway'),
     beat('first-listen-2', 'xu', '他们把钥匙给我，说原带里有答案。', 'thinking'),
     beat('first-listen-3', 'xu', '最先听到的，究竟是录音还是传言？', 'thinking'),
     xu('机器只剩一小时。我想用最后一期澄清。', 'guarded'),
@@ -172,17 +173,17 @@ const HALL: Scene = {
     nar('走廊尽头的窗打不开。林宁站在那儿，替你扶住窗框。'),
     ning('我听说你把那盘带子翻出来了。', 'surprised'),
     ning('我能承认是我关的话筒。我怕的是后半截。', 'downcast'),
-    beat('hand', 'narration', '她把钥匙穿回钥匙圈，拇指在齿口上蹭了两下。'),
+    beat('hand', 'narration', '她把钥匙穿回钥匙圈，拇指在齿口上蹭了两下。', 'neutral', 'thunder'),
     beat('hand-2', 'narration', '录音室的门透出一线暖光，许舟没有跟到窗边。'),
     beat('why', 'ning', '那晚戴耳机的人听不到屋里的声音。', 'downcast'),
     beat('why-2', 'ning', '我摘下耳机才发现她一直没说完。', 'downcast'),
     beat('why-3', 'ning', '那声「等一下」很轻，隔着玻璃谁也没听见。', 'downcast'),
     beat('switch', 'ning', `我伸手按的是${FACTS.micChannel}。`, 'guarded'),
     beat('switch-merged', 'ning', '两次操作隔得近，交接册把它们写成了一行。', 'guarded'),
-    beat('switch-returned', 'ning', '我改过一次。隔天就有人把那行字改回去了。', 'hurt'),
+    beat('switch-returned', 'ning', '我改过一次。隔天就有人把那行字改回去了。', 'hurt', '', 'recoil'),
     beat('copy', 'narration', '她从钥匙包里抽出一张折了两折的节目单。边角已经软了。'),
     beat('copy-2', 'narration', '背面有一串圆珠笔写的时间。'),
-    beat('permission', 'ning', '你可以看这张纸。我留它来记清自己做过什么。', 'thinking'),
+    beat('permission', 'ning', '你可以看这张纸。我留它来记清自己做过什么。', 'thinking', '', 'handOver'),
     beat('permission-2', 'ning', '我可以说为什么按下去。', 'thinking'),
     beat('permission-3', 'ning', '我想先知道你准备用谁的名义说。', 'thinking'),
     nar('她说这句话时没有看你，指尖停在玻璃上。'),
@@ -248,7 +249,7 @@ const STUDIO: Scene = {
     nar('录音间的门被推开。许舟拿着两张纸进来，林宁跟在后面。'),
     nar('林宁手里拿着刚核过的时间轴。'),
     xu('能确认的都在这两行里了。', 'neutral'),
-    beat('separate', 'narration', '他把节目单放在话筒左边，把值班记录放在右边。'),
+    beat('separate', 'narration', '他把节目单放在话筒左边，把值班记录放在右边。', 'neutral', 'thunder'),
     beat('separate-2', 'narration', '中间放着那张便签，手背一碰，两张薄纸就往不同的方向滑。'),
     ning('我知道。我只想知道，剩下的空白谁来填。', 'thinking'),
     xu('空白可以留白，不能留给留言板。', 'guarded'),
@@ -258,7 +259,7 @@ const STUDIO: Scene = {
     beat('draft-4', 'xu', '能先替我听一遍吗？', 'thinking'),
     beat('practice', 'narration', '他关掉直播推子，只把监听送进屋里的扬声器。'),
     beat('practice-gap', 'narration', `两处记录相差${GAP_MINUTES}分钟，他读完只用了半口气。`),
-    beat('breath', 'ning', `这里停一下。把这${GAP_MINUTES}分钟读出来。`, 'guarded'),
+    beat('breath', 'ning', `这里停一下。把这${GAP_MINUTES}分钟读出来。`, 'guarded', '', 'lean'),
     beat('breath-sign', 'ning', '我按话筒时，值班员还没碰直播键。', 'guarded'),
     ning('那就把范围说清楚。哪些是事实，哪些是猜测。', 'guarded'),
     ning('哪些是私事。', 'guarded'),
@@ -266,7 +267,7 @@ const STUDIO: Scene = {
     beat('stop-2', 'narration', '第二张没有节目标题，只在最下面画了一个方框。'),
     beat('stop-3', 'narration', '许舟把它留给一句中止指令。'),
     beat('control', 'xu', '还来得及做一次中止演练。', 'warm'),
-    beat('control-2', 'xu', '你们抬手，我就拉推子，让站标先顶上。', 'warm'),
+    beat('control-2', 'xu', '你们抬手，我就拉推子，让站标先顶上。', 'warm', '', 'pressKey'),
     beat('fader', 'narration', '林宁没有立刻答。她抬手试了一次，监听里只剩衰下去的底噪。', 'neutral', 'fader'),
     beat('fader-2', 'narration', '许舟等她把手放下来才推回去。', 'neutral'),
     nar('两个人同时看向你。红灯还没亮。'),
@@ -529,7 +530,7 @@ export function studioRecall(review: string): Line[] {
     case 'index':
       return [
         beat('indexed', 'ning', '备稿上多了原带位置。', 'hurt'),
-        beat('indexed-end', 'ning', '你想让我开口，就先确认这行不会被播出。', 'guarded')
+      beat('indexed-end', 'ning', '你想让我开口，就先确认这行不会被播出。', 'guarded', '', 'withdraw')
       ];
     default:
       return [

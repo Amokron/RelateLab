@@ -30,7 +30,7 @@ const {
 } = await import('../entry/src/main/ets/game/Game.ets');
 const { ASIDES, EVIDENCE, INTRO_DOCS, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
 const { FACTS, minutesBetween } = await import('../entry/src/main/ets/game/Facts.ets');
-const { actorPresent, emotionSymbol, expressionAsset, notesFor } =
+const { actorPresent, emotionSymbol, expressionAsset, fallbackMotion, notesFor, spriteFor } =
   await import('../entry/src/main/ets/game/Performance.ets');
 const reference = JSON.parse(readFileSync(new URL('./python-reference.json', import.meta.url), 'utf8'));
 
@@ -113,6 +113,11 @@ for (const speaker of ['xu', 'ning']) {
 assert.deepEqual(['surprised', 'hurt', 'thinking', 'downcast', 'warm'].map(emotionSymbol),
   ['!', '?', '…', '↓', '']);
 console.log('Stage checks passed: 12 asides, actor availability, portrait fallback and emotion symbols.');
+assert.equal(spriteFor('xu', 'thinking', 'handOver', []).anchor, 'bust');
+assert.deepEqual(spriteFor('xu', 'guarded', 'recoil', ['xu_knee_recoil_guarded.png']).canvas,
+  { width: 1080, height: 1620 });
+assert.equal(spriteFor('ning', 'downcast', 'steady', ['ning_knee_bow_guarded.png']).fit, 'contain');
+assert.equal(fallbackMotion('handOver'), 'lean');
 
 const byEnding = { voice: [], statement: [], aired: [] };
 const seen = new Map();

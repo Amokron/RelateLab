@@ -1,10 +1,12 @@
 import { common } from '@kit.AbilityKit';
+import { mediaquery } from '@kit.ArkUI';
 import { StageActor } from '../components/StageActor';
+import { StageAtmosphere } from '../components/StageAtmosphere';
 import { StageCue } from '../components/StageCue';
 import { StageImage } from '../components/StageImage';
 import { AudioDirector } from '../game/Audio';
-import type { CharacterNotes, Expression } from '../game/Performance';
-import { actorPresent, expressionAsset, notesFor } from '../game/Performance';
+import type { ActorAction, ActorSprite, CharacterNotes, Expression } from '../game/Performance';
+import { actorPresent, notesFor, spriteFor } from '../game/Performance';
 import type { GameState, LogEntry } from '../game/Game';
 import {
   advance, canChoose, choose, currentLine, isLastLine, logFor, newGame, voiceKey
@@ -39,6 +41,12 @@ struct Index {
   @State private speaking: string = '';
   @State private focusActor: string = '';
   @State private artFiles: string[] = [];
+  @State private wideBackgrounds: boolean = false;
+  @State private landscape: boolean = false;
+  @State private foreground: boolean = true;
+  @State private xuAction: ActorAction = 'steady';
+  @State private ningAction: ActorAction = 'steady';
+  private orientation?: mediaquery.MediaQueryListener;
   @State private asideActor: string = '';
   @State private asideText: string = '';
   @State private roleActor: string = '';
@@ -60,10 +68,22 @@ struct Index {
   private logScroll: Scroller = new Scroller();
 
   aboutToAppear(): void {
+    this.orientation = this.getUIContext().getMediaQuery().matchMediaSync('(orientation: landscape)');
+    this.landscape = this.orientation.matches;
+    this.orientation.on('change', (result: mediaquery.MediaQueryResult): void => {
+      this.landscape = result.matches;
+      if (this.landscape && !this.wideBackgrounds) {
+        this.clearTimers();
+        this.audio?.stopVoice();
+      } else {
+        this.resumeReading();
+      }
+    });
     this.boot();
   }
 
   onPageShow(): void {
+    this.foreground = true;
     if (this.screen === 'chapter' && this.audio !== undefined) {
       this.audio.resumeAmbience();
       this.resumeReading();
@@ -71,6 +91,7 @@ struct Index {
   }
 
   onPageHide(): void {
+    this.foreground = false;
     this.clearTimers();
     if (this.audio !== undefined) {
       this.audio.stopVoice();
@@ -79,6 +100,7 @@ struct Index {
   }
 
   aboutToDisappear(): void {
+    this.orientation?.off('change');
     this.clearTimers();
     this.clearFocus();
     clearTimeout(this.introTimer);
@@ -124,6 +146,12 @@ struct Index {
       this.artFiles = await context.resourceManager.getRawFileList('');
     } catch (error) {
       // Bundled neutral / guarded / relieved portraits remain the fallback.
+    }
+    try {
+      const files = await context.resourceManager.getRawFileList('bg_wide');
+      this.wideBackgrounds = files.includes('studio.jpg') && files.includes('hall.jpg');
+    } catch (error) {
+      this.wideBackgrounds = false;
     }
   }
 
@@ -214,6 +242,8 @@ struct Index {
 
   private syncLine(): void {
     const line: Line = currentLine(this.progress);
+    this.xuAction = line.speaker === 'xu' ? line.action ?? 'steady' : 'steady';
+    this.ningAction = line.speaker === 'ning' ? line.action ?? 'steady' : 'steady';
     this.evidenceIndex = -1;
     this.readEvidence = [];
     if (line.speaker === 'xu') {
@@ -229,6 +259,9 @@ struct Index {
     }
     if (this.audio !== undefined) {
       this.audio.playVoice(voiceKey(this.progress));
+      if (line.prop === 'thunder') {
+        this.audio.swellAmbience();
+      }
     }
     if (isEnding(this.progress.node) && this.unlocked !== this.progress.node) {
       this.unlockEnding(this.progress.node);
@@ -396,7 +429,7 @@ struct Index {
 
   private focusOn(actor: string): void {
     this.clearFocusTimer();
-    if (actor === '' || this.focusActor === '' || actor === this.focusActor) {
+    if (actor === '' || actor === this.focusActor) {
       this.focusActor = actor;
       return;
     }
@@ -404,7 +437,7 @@ struct Index {
     this.focusTimer = setTimeout((): void => {
       this.focusTimer = -1;
       this.focusActor = actor;
-    }, 60);
+    }, 120);
   }
 
   private canInspect(actor: string): boolean {
@@ -493,7 +526,7 @@ struct Index {
   private resumeReading(): void {
     if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
       this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
-      this.introActor !== '') {
+      this.introActor !== '' || (this.landscape && !this.wideBackgrounds)) {
       return;
     }
     const length = currentLine(this.progress).text.length;
@@ -611,11 +644,36 @@ struct Index {
   }
 
   @Builder
-  private Stage() {
+  private StagePortrait() {
+    this.Stage(false)
+  }
+
+  @Builder
+  private StageLandscape() {
+    this.Stage(true)
+  }
+
+  private stageActive(): boolean {
+    return this.foreground && !this.showLog && !this.showSettings && !this.showEnding && this.evidenceIndex === -1 &&
+      this.roleActor === '' && this.introActor === '' && this.asideActor === '';
+  }
+
+  private actorSprite(actor: string): ActorSprite {
+    return actor === 'xu' ? spriteFor(actor, this.xuExpr, this.xuAction, this.artFiles) :
+      spriteFor(actor, this.ningExpr, this.ningAction, this.artFiles);
+  }
+
+  @Builder
+  private Stage(wide: boolean) {
     Stack({ alignContent: Alignment.Bottom }) {
       StageImage({
-        source: sceneFor(this.progress.node).background + '.jpg',
-        fadeOutMs: 150, fadeInMs: 270, dimBrightness: 0.18, testId: 'scene-background'
+        source: (wide ? 'bg_wide/' : '') + sceneFor(this.progress.node).background + '.jpg',
+        active: this.stageActive(), shot: this.progress.node, fadeOutMs: 150, fadeInMs: 270,
+        dimBrightness: 0.18, testId: 'scene-background'
+      })
+      StageAtmosphere({
+        shot: this.progress.node, room: sceneFor(this.progress.node).background, active: this.stageActive(),
+        lightning: currentLine(this.progress).prop === 'thunder'
       })
       Column()
         .width('100%').height('100%')
@@ -634,7 +692,8 @@ struct Index {
             StageActor({
               actor: 'xu',
               label: '许舟',
-              portrait: expressionAsset('xu', this.xuExpr, this.artFiles),
+              portrait: this.actorSprite('xu').asset, aligned: this.actorSprite('xu').fit === 'contain',
+              action: this.xuAction, active: this.stageActive(),
               expression: this.xuExpr,
               focused: this.focusActor === 'xu',
               listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'xu',
@@ -642,13 +701,17 @@ struct Index {
               onHold: () => this.openRole('xu')
             })
           }
-        }.width('50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        }.width(wide ? '28%' : '50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        if (wide) {
+          Blank().width('44%').hitTestBehavior(HitTestMode.None)
+        }
         Stack() {
           if (actorPresent(this.progress.node, this.progress.line, 'ning')) {
             StageActor({
               actor: 'ning',
               label: '林宁',
-              portrait: expressionAsset('ning', this.ningExpr, this.artFiles),
+              portrait: this.actorSprite('ning').asset, aligned: this.actorSprite('ning').fit === 'contain',
+              action: this.ningAction, active: this.stageActive(),
               expression: this.ningExpr,
               focused: this.focusActor === 'ning',
               listening: (this.speaking !== '' || this.asideActor !== '') && this.focusActor !== 'ning',
@@ -656,7 +719,7 @@ struct Index {
               onHold: () => this.openRole('ning')
             })
           }
-        }.width('50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        }.width(wide ? '28%' : '50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('82%').alignItems(VerticalAlign.Bottom)
       .hitTestBehavior(HitTestMode.None)
@@ -693,7 +756,7 @@ struct Index {
             .fontColor(this.bubbleSpeaker() === '' ? '#C9D2CE' : PAPER)
             .width('100%').textAlign(TextAlign.Start)
         }
-        .width('100%').constraintSize({ maxHeight: this.bubbleSpeaker() === '' ? 81 : 120 })
+        .width('100%').constraintSize({ maxHeight: this.bubbleSpeaker() === '' ? 81 : (this.landscape ? 90 : 120) })
         .scrollBar(BarState.Auto)
         .align(Alignment.TopStart)
       }
@@ -807,7 +870,11 @@ struct Index {
   @Builder
   private Chapter() {
     Stack({ alignContent: Alignment.Bottom }) {
-      this.Stage()
+      if (this.landscape) {
+        this.StageLandscape()
+      } else {
+        this.StagePortrait()
+      }
       Column() {
         this.TopBar()
         if (this.showStageCue()) {
@@ -816,12 +883,17 @@ struct Index {
           }, (prop: string) => prop)
         }
         Blank().hitTestBehavior(HitTestMode.None)
+        if (this.landscape && this.showChoices()) {
+          Row() {
+            Column() { this.ActionCards() }.width('30%').padding({ right: 12 })
+          }.width('100%').justifyContent(FlexAlign.End).hitTestBehavior(HitTestMode.None)
+        }
         if (this.notice.length > 0) {
           Text(this.notice).fontSize(12).fontColor(ACCENT)
             .padding({ left: 16, right: 16, bottom: 6 })
         }
         Column() {
-          if (this.showChoices()) {
+          if (this.showChoices() && !this.landscape) {
             this.ActionCards()
           }
           if (this.asideActor === '' && this.openableDocs().length > 0 &&
@@ -833,7 +905,7 @@ struct Index {
           }, (key: string) => key)
           this.DialogueControls()
         }
-        .width('100%').padding({ left: 16, right: 16 })
+        .width('100%').padding({ left: this.landscape ? '6%' : 16, right: this.landscape ? '6%' : 16 })
         .hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('100%').hitTestBehavior(HitTestMode.None)
@@ -846,7 +918,7 @@ struct Index {
       }
     }
     .width('100%').height('100%').backgroundColor(INK)
-    .constraintSize({ maxWidth: 560 })
+    .constraintSize({ maxWidth: this.landscape ? '100%' : 560 })
   }
 
   @Builder
@@ -1059,18 +1131,22 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
-      if (this.screen === 'chapter') {
+      if (this.landscape && !this.wideBackgrounds) {
+        Text('横屏素材准备中，请竖屏游玩')
+          .width('100%').height('100%').textAlign(TextAlign.Center)
+          .fontColor(PAPER).fontSize(18).id('landscape-assets-needed')
+      } else if (this.screen === 'chapter') {
         this.Chapter()
       } else {
         this.Home()
       }
-      if (this.showLog) {
+      if (this.showLog && (!this.landscape || this.wideBackgrounds)) {
         this.LogSheet()
       }
-      if (this.roleActor !== '' || this.showSettings) {
+      if ((this.roleActor !== '' || this.showSettings) && (!this.landscape || this.wideBackgrounds)) {
         this.DetailSheet()
       }
-      if (this.evidenceIndex !== -1) {
+      if (this.evidenceIndex !== -1 && (!this.landscape || this.wideBackgrounds)) {
         this.EvidenceSheet(this.openableDocs()[this.evidenceIndex])
       }
       if (this.introActor !== '') {

@@ -16,6 +16,7 @@ export class AudioDirector {
   private token: number = 0;
   private voiceActive: boolean = false;
   private ambienceWanted: boolean = false;
+  private swellTimer: number = -1;
 
   constructor(context: common.UIAbilityContext) {
     this.context = context;
@@ -42,6 +43,20 @@ export class AudioDirector {
 
   isVoiceActive(): boolean {
     return this.voiceActive;
+  }
+
+  swellAmbience(): void {
+    const player = this.ambience;
+    if (this.muted || player === undefined || player.state !== 'playing') {
+      return;
+    }
+    clearTimeout(this.swellTimer);
+    player.setVolume(0.56);
+    this.swellTimer = setTimeout((): void => {
+      if (this.ambience === player && player.state === 'playing') {
+        player.setVolume(this.muted ? 0 : 0.3);
+      }
+    }, 230);
   }
 
   async playVoice(key: string): Promise<void> {

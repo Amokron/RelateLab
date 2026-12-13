@@ -23,6 +23,7 @@ mode.add_argument('--screen', choices=['360x780', '412x915'],
 mode.add_argument('--stage', action='store_true', help='Check portrait and background transitions.')
 mode.add_argument('--content', action='store_true', help='Check the evidence gate and two contrasting endings.')
 mode.add_argument('--opening', action='store_true', help='Check the prologue and tutorial document.')
+mode.add_argument('--motion', action='store_true', help='Check the stage during rapid advances and overlays.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
@@ -34,6 +35,8 @@ elif args.content:
     out = out / 'expanded'
 elif args.opening:
     out = out / 'opening'
+elif args.motion:
+    out = out / 'motion'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
@@ -291,6 +294,26 @@ assert '本地存档暂时不可用，本轮进度不会被保存。' not in tex
 if not args.stage:
     capture('home')
 start_new()
+if args.motion:
+    advance_until('actor-xu')
+    original = stage_slots('xu')
+    capture('stage')
+    capture_after_advance('five-taps', rapid_taps=5)
+    assert stage_slots('xu') == original
+    tap('设置')
+    find('atmosphere-paused')
+    capture('settings')
+    tap('关闭')
+    find('atmosphere-running')
+    time.sleep(30)
+    assert stage_slots('xu') == original
+    tap('记录')
+    find('atmosphere-paused')
+    tap('关闭')
+    find('atmosphere-running')
+    log('Stage stayed responsive after 30 seconds; five taps and overlay pause/resume passed.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+    sys.exit(0)
 if args.opening:
     find('序章 · 广播站门口 20:47')
     capture('prologue')
