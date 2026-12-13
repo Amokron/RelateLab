@@ -1,0 +1,33 @@
+$ python verification/art_check.py
+PASS No offline character renders in the application
+PASS xu_neutral.png
+PASS xu_neutral.png reference
+PASS xu_guarded.png
+PASS xu_guarded.png reference
+PASS xu_relieved.png
+PASS xu_relieved.png reference
+PASS ning_neutral.png
+PASS ning_neutral.png reference
+PASS ning_guarded.png
+PASS ning_guarded.png reference
+PASS ning_relieved.png
+PASS ning_relieved.png reference
+PASS No facial overlays in rawfile
+PASS /studio.jpg (1000, 1500)
+PASS bg_wide/studio.jpg (2560, 1440)
+PASS /hall.jpg (1000, 1500)
+PASS bg_wide/hall.jpg (2560, 1440)
+PASS 2D runtime art
+
+$ node verification/animation_check.cjs
+PASS 60 Hz film. Contact, release, turn, pause and 9750246 local areas, min 0.365
+
+$ python verification/film_check.py --hap entry/build/default/outputs/default/entry-default-unsigned.hap
+opening.mp4 1080x1920 52.00s 3120 frames 60fps H.264 AAC stereo, holds >= 350ms [(4.5, 5.733333)]
+opening_wide.mp4 1920x1080 52.00s 3120 frames 60fps H.264 AAC stereo, holds >= 350ms [(4.5, 5.733333)]
+Soundtrack identical SHA256=ddaee4c682099002deacf029a977a86c0dc41c1eace8df02286d0c2734be5cce
+HAP and project match on 302 assets, six static portraits, no facial overlays
+PASS opening verification
+
+opening.mp4 SHA256=b29dc63baa10bdb459adeb2f216cbee5bc6b0b8a490d6c49b1583ef9a70cd53f
+opening_wide.mp4 SHA256=3a290740fbcc222c9efb5863eef0b98e82eca2d08d49bdf06ff5f8d15f4bb312

@@ -1,10 +1,16 @@
 import { strict as assert } from 'node:assert';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import films from '../assets2d/prepare-films.cjs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
+
+films.prepareFilms();
 
 // Run the same pure ArkTS modules used by the HAP. DevEco compiles the ArkUI and Ability modules.
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === '@kit.ArkData') {
+      return { url: new URL('./preferences_mock.mjs', import.meta.url).href, shortCircuit: true };
+    }
     if (specifier.startsWith('.') && context.parentURL?.endsWith('.ets')) {
       return { url: new URL(specifier + '.ets', context.parentURL).href, shortCircuit: true };
     }
@@ -29,9 +35,10 @@ const {
   isLastLine, linesFor, logFor, newGame, nextNode, voiceKey
 } = await import('../entry/src/main/ets/game/Game.ets');
 const { ASIDES, EVIDENCE, INTRO_DOCS, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
-const { FACTS, minutesBetween } = await import('../entry/src/main/ets/game/Facts.ets');
+const { FACTS, clockText, minutesBetween } = await import('../entry/src/main/ets/game/Facts.ets');
+const { SYNOPSIS } = await import('../entry/src/main/ets/game/Synopsis.ets');
 const { evidencePaper, unlockedTape } = await import('../entry/src/main/ets/game/Props.ets');
-const { actorPresent, emotionSymbol, expressionAsset, fallbackMotion, notesFor, spriteFor } =
+const { actorPresent, emotionSymbol, portraitFor, notesFor } =
   await import('../entry/src/main/ets/game/Performance.ets');
 const reference = JSON.parse(readFileSync(new URL('./python-reference.json', import.meta.url), 'utf8'));
 
@@ -74,11 +81,7 @@ const OPENINGS = ['listen', 'timeline', 'ask'];
 const HALLWAYS = ['honest', 'scope', 'push'];
 const REVIEWS = ['agree', 'keep', 'index'];
 const FINALS = ['air', 'read', 'invite'];
-const portraits = new Map([
-  ['neutral', 'neutral'], ['guarded', 'guarded'], ['relieved', 'relieved'],
-  ['surprised', 'guarded'], ['hurt', 'guarded'], ['thinking', 'neutral'],
-  ['warm', 'relieved'], ['downcast', 'guarded']
-]);
+const portraits = new Set(['neutral','guarded','relieved','surprised','hurt','thinking','warm','downcast']);
 const asideLines = new Set();
 for (const node of ['recording', 'hall', 'studio']) {
   for (const speaker of ['xu', 'ning']) {
@@ -103,23 +106,29 @@ assert.equal(actorPresent('studio', 0, 'xu'), true);
 assert.equal(actorPresent('studio', 0, 'ning'), true);
 assert.ok(!notesFor('hall', 0, 'ning').boundary.includes('后半段'));
 assert.ok(notesFor('hall', 3, 'ning').boundary.includes('后半段'));
-for (const speaker of ['xu', 'ning']) {
-  for (const [expression, fallback] of portraits) {
-    const expected = speaker + '_' + fallback + '.png';
-    assert.equal(expressionAsset(speaker, expression, []), expected);
-    assert.ok(existsSync(new URL('../entry/src/main/resources/rawfile/' + expected, import.meta.url)));
-    const added = speaker + '_' + expression + '.png';
-    assert.equal(expressionAsset(speaker, expression, [added]), added);
-  }
-}
 assert.deepEqual(['surprised', 'hurt', 'thinking', 'downcast', 'warm'].map(emotionSymbol),
   ['!', '?', '…', '↓', '']);
-console.log('Stage checks passed: 12 asides, actor availability, portrait fallback and emotion symbols.');
-assert.equal(spriteFor('xu', 'thinking', 'handOver', []).anchor, 'bust');
-assert.deepEqual(spriteFor('xu', 'guarded', 'recoil', ['xu_knee_recoil_guarded.png']).canvas,
-  { width: 1080, height: 1620 });
-assert.equal(spriteFor('ning', 'downcast', 'steady', ['ning_knee_bow_guarded.png']).fit, 'contain');
-assert.equal(fallbackMotion('handOver'), 'lean');
+console.log('Stage checks passed: 12 asides, actor availability, performance cues and emotion symbols.');
+const raw = new URL('../entry/src/main/resources/rawfile/', import.meta.url);
+const files = readdirSync(raw);
+assert.equal(files.some(name => name.includes('_knee_')), false);
+assert.equal(files.some(name => /_(talk[0-9]*|rest|blink)\.png$/.test(name)), false);
+for (const who of ['xu', 'ning']) {
+  const sprites = new Set();
+  for (const emotion of portraits) {
+    const sprite = portraitFor(who,emotion);
+    sprites.add(sprite);
+    const png = readFileSync(new URL(sprite,raw));
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[480,480]);
+  }
+  assert.equal(sprites.size,3);
+  assert.equal(portraitFor(who,'warm'),who+'_relieved.png');
+  assert.equal(portraitFor(who,'hurt'),who+'_guarded.png');
+}
+for (const movie of ['opening.mp4', 'opening_wide.mp4']) {
+  assert.equal(readFileSync(new URL(movie, raw)).toString('ascii', 4, 8), 'ftyp');
+}
+console.log('Six original still portraits, expression mapping and both MP4s verified.');
 
 const byEnding = { voice: [], statement: [], aired: [] };
 const seen = new Map();
@@ -180,6 +189,13 @@ assert.ok(byEnding.voice.includes('ask/honest/agree/invite'));
 assert.ok(byEnding.aired.includes('listen/honest/keep/air'));
 console.log('With the same opening and final choices, confirming the two-line draft can change the ending.');
 
+for (const [review, expected] of [['agree', 'voice'], ['keep', 'statement']]) {
+  const { state } = play({ recording: 'ask', hall: 'honest', review, studio: 'invite' });
+  assert.equal(state.node, expected);
+  console.log('Branch', state.history.join('/'), 'T', state.ning.trust.toFixed(8),
+    'B', state.ning.boundary.toFixed(8), 'expected', expected, 'actual', state.node);
+}
+
 // Choices are only accepted exactly where the script opens them.
 const opening = play({ recording: 'ask', hall: 'scope', review: 'keep', studio: 'invite' }).trace[0];
 assert.throws(() => choose(opening, 'ask'));
@@ -194,16 +210,20 @@ const unchanged = JSON.stringify(atFirstChoice);
 assert.throws(() => choose(atFirstChoice, 'air'));
 assert.equal(JSON.stringify(atFirstChoice), unchanged);
 
+console.log('Invalid option air at recording: rejected, original state unchanged.');
+
 // Thresholds must be exact: the voice ending sits one epsilon above the reserved starting point.
-assert.equal(allowsVoice({ trust: 0.256, disclosure: 0, boundary: 0.1535 }), true);
-assert.equal(allowsVoice({ trust: 0.2559, disclosure: 0, boundary: 0.1535 }), false);
-assert.equal(allowsVoice({ trust: 0.256, disclosure: 0, boundary: 0.1534 }), false);
 for (const start of [0, Number.EPSILON, 1 - Number.EPSILON, 1]) {
   const state = { trust: start, disclosure: start, boundary: start };
   for (const kind of ['support', 'boundary_respect', 'boundary_violation']) {
     assert.ok(Object.values(updateRelation(state, RESERVED, { kind, intensity: 1, severity: 1 }).next)
       .every(isUnit));
   }
+}
+for (const [trust, boundary, expected] of [[0.256, 0.1535, true], [0.2559, 0.1535, false], [0.256, 0.1534, false]]) {
+  const actual = allowsVoice({ trust, boundary, disclosure: 0 });
+  assert.equal(actual, expected);
+  console.log('Gate T', trust, 'B', boundary, 'expected', expected, 'actual', actual);
 }
 console.log('Bounds at 0 / 1 and exact branch thresholds passed.');
 
@@ -289,16 +309,92 @@ assert.equal(unlockedTape(tapeTrace.find((state) => currentLine(state).cue === '
 assert.equal(unlockedTape(acceptedTrace.find((state) => state.node === 'studio')), 'voice_1');
 console.log('Prologue, one-beat lengths and shared evidence facts verified.');
 
+assert.equal(SYNOPSIS.length, 7);
+assert.deepEqual(SYNOPSIS.map((card) => card.kicker), ['六年前', '六年前', '两个人', '两个人', '今晚', '今晚', '今晚']);
+for (const [index, card] of SYNOPSIS.entries()) {
+  // The approved last card contains 28 characters including punctuation and 22 Han characters.
+  assert.ok((card.text.match(/\p{Script=Han}/gu) || []).length <= 26);
+  assert.ok(card.text.length <= (index === 6 ? 28 : 26));
+  assert.equal(card.voiceKey, `synopsis_${index}`);
+  assert.ok(!seen.has(card.voiceKey));
+}
+const synopsisTimes = SYNOPSIS.flatMap((card) => card.text.match(/[零一二三四五六七八九十]+点|[0-9]{2}:[0-9]{2}/g) || []);
+assert.deepEqual(synopsisTimes, [clockText(FACTS.powerCut)]);
+
 const voiceManifest = JSON.parse(readFileSync(new URL('./voice-lines.json', import.meta.url), 'utf8'));
 const voiceKeys = new Set(voiceManifest.map((item) => item.key));
 assert.equal(voiceKeys.size, voiceManifest.length);
-assert.equal(voiceKeys.size, seen.size);
-for (const item of voiceManifest) {
+const chapterVoices = voiceManifest.filter((item) => !item.key.startsWith('synopsis_'));
+assert.equal(chapterVoices.length, seen.size);
+for (const item of chapterVoices) {
   assert.equal(seen.get(item.key), item.text, 'Manifest drift: ' + item.key);
 }
-const missingVoice = voiceManifest.filter((item) => !existsSync(
-  new URL('../entry/src/main/resources/rawfile/voice/v4/' + item.key + '.wav', import.meta.url)));
-console.log(`${missingVoice.length} of ${voiceManifest.length} production WAVs pending.`);
+const filmTracks = JSON.parse(readFileSync(new URL('../assets2d/tracks.json', import.meta.url),'utf8'));
+const syllables = JSON.parse(readFileSync(new URL('../assets2d/syllables.json', import.meta.url),'utf8'));
+const actors = chapterVoices.filter(row => row.speaker === 'xu' || row.speaker === 'ning');
+assert.equal(Object.keys(filmTracks).length, actors.length);
+for (const {key,text} of actors) {
+  const spans = syllables[key];
+  assert.equal(spans.map(x=>x[0]).join(''),text.replace(/[^一-龥]/gu,''),key);
+  assert.match(filmTracks[key],/^[0-6]+0$/);
+  if (!spans.length) assert.match(filmTracks[key],/^0+$/);
+  let last = 0;
+  for (const [,pin,a,b,shape] of spans) {
+    const group = filmTracks[key].slice(Math.floor((a+19)/40),Math.floor((b+19)/40));
+    assert.ok(group.includes(shape), key+' '+pin+' vowel missing');
+    assert.ok(pin && a >= last && b > a && b <= filmTracks[key].length*40,key);
+    last = b;
+  }
+}
+console.log('Offline animation data checked for Mandarin syllable coverage, ordering and 25 Hz visemes for '+actors.length+' voice tracks.');
+const synopsisVoices = voiceManifest.filter((item) => item.key.startsWith('synopsis_'));
+assert.deepEqual(synopsisVoices.map(({ key, speaker, text }) => [key, speaker, text]),
+  SYNOPSIS.map(({ voiceKey, text }) => [voiceKey, 'narration', text]));
+const ready = (item) => existsSync(
+  new URL('../entry/src/main/resources/rawfile/voice/v4/' + item.key + '.wav', import.meta.url));
+const missingVoice = chapterVoices.filter((item) => !ready(item));
+console.log(`${missingVoice.length} of ${chapterVoices.length} chapter WAVs pending.`);
+console.log(`Synopsis: ${SYNOPSIS.length} cards verified; ${synopsisVoices.filter((item) => !ready(item)).length} optional WAVs pending.`);
 if (process.argv.includes('--audio-ready')) {
   assert.equal(missingVoice.length, 0, 'Run minimax.py --qa to see missing filenames');
 }
+
+// Only the platform boundary is mocked; SaveSlot, encoding and replay all
+// come from entry/src/main/ets/game, the same sources used by Hvigor.
+const { SaveSlot } = await import('../entry/src/main/ets/game/SaveSlot.ets');
+const { MockPreferences } = await import('./preferences_mock.mjs');
+const storage = new MockPreferences();
+const slot = await SaveSlot.open({ storage });
+assert.equal(await slot.load(), undefined);
+assert.equal(await slot.hasSeenFilm(), false);
+storage.failNextFlush = true;
+await assert.rejects(slot.save(atFirstChoice), /Unable to persist/);
+assert.equal(await slot.load(), undefined);
+console.log('Mock first flush failure: expected no save, actual empty.');
+await slot.save(atFirstChoice);
+await slot.markFilmSeen();
+await slot.unlock('voice');
+await slot.unlock('voice');
+storage.restart();
+const reopened = await SaveSlot.open({ storage });
+const reloaded = await reopened.load();
+assert.deepEqual(reloaded, { state: atFirstChoice, rewrittenChapter: false });
+assert.equal(await reopened.hasSeenFilm(), true);
+assert.deepEqual(await reopened.endings(), ['voice']);
+console.log('Mock restart: exact state restored at', reloaded.state.node,
+  reloaded.state.line, 'one ending after duplicate unlock, film seen.');
+storage.failNextFlush = true;
+await assert.rejects(reopened.save(choose(atFirstChoice, 'ask')), /Unable to persist/);
+assert.deepEqual(await reopened.load(), reloaded);
+storage.restart();
+assert.deepEqual(await reopened.load(), reloaded);
+console.log('Mock overwrite flush failure: previous state preserved in cache and after restart.');
+await storage.put('chapter-v1', '{');
+await assert.rejects(reopened.load());
+await storage.put('chapter-v1', 7);
+await assert.rejects(reopened.load(), /Save is not text/);
+await reopened.clear();
+await reopened.save(hallStart);
+storage.restart();
+assert.deepEqual((await reopened.load()).state, hallStart);
+console.log('Mock corrupt saves: invalid JSON and non-text rejected; clear and new save passed.');

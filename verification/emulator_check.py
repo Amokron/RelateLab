@@ -2,6 +2,8 @@
 
 Usage: python verification/emulator_check.py <hdc.exe> <emulator-target> [--screen WIDTHxHEIGHT | --stage | --content]
 
+Use a disposable test install; this script starts new games and overwrites progress.
+Pass --bundle for an isolated build with its own application ID.
 Advance with the labelled dialogue control. The character targets are tested
 separately, including a resume after the process is killed.
 """
@@ -17,15 +19,19 @@ import time
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('hdc_path')
 parser.add_argument('target')
+parser.add_argument('--bundle', default='com.amokron.relatelab',
+                    help='Bundle of the test build, e.g. com.amokron.relatelab.qa.')
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--screen', choices=['360x780', '412x915'],
                   help='Capture a shorter layout check on a device configured to this size in vp.')
 mode.add_argument('--stage', action='store_true', help='Check portrait and background transitions.')
+mode.add_argument('--course', action='store_true', help='Compare the two invites, test recovery and unlock three endings.')
 mode.add_argument('--content', action='store_true', help='Check the evidence gate and two contrasting endings.')
 mode.add_argument('--opening', action='store_true', help='Check the prologue and tutorial document.')
 mode.add_argument('--motion', action='store_true', help='Check the stage during rapid advances and overlays.')
 mode.add_argument('--props', action='store_true', help='Check evidence paper and the reel-to-reel player.')
-mode.add_argument('--orientation', action='store_true', help='Check the landscape asset fallback and return.')
+mode.add_argument('--orientation', action='store_true', help='Check the landscape layout and return.')
+mode.add_argument('--synopsis', action='store_true', help='Check synopsis playback flow on a fresh test installation.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
@@ -33,6 +39,8 @@ if args.screen:
     out = out / args.screen
 elif args.stage:
     out = out / 'stage'
+elif args.course:
+    out = out / 'course'
 elif args.content:
     out = out / 'expanded'
 elif args.opening:
@@ -43,9 +51,13 @@ elif args.props:
     out = out / 'props'
 elif args.orientation:
     out = out / 'orientation'
-out.mkdir(exist_ok=True)
+elif args.synopsis:
+    out = out / 'synopsis'
+out.mkdir(parents=True, exist_ok=True)
 report = []
-bundle = 'com.amokron.relatelab'
+bundle = args.bundle
+if not re.fullmatch(r'com\.amokron\.relatelab(?:\.[a-zA-Z][a-zA-Z0-9_]*)?', bundle):
+    parser.error('Expected a RelateLab test bundle')
 
 HOME_TITLE = '停播前一小时'
 CHOICE_TAG = '你的决定'
@@ -100,7 +112,7 @@ def tap_node(node, gesture='click', vertical_fraction=0.5):
     time.sleep(0.35)
 
 
-def advance_until(label, limit=48, prefix=False):
+def advance_until(label, limit=90, prefix=False):
     for _ in range(limit):
         current = layout()
         if any(label == node.get('key') or label == node.get('text') or
@@ -148,6 +160,15 @@ def start_new():
         tap('重新开始')
     else:
         tap('进入广播站')
+    if any(node.get('key') == 'opening-skip' for node in layout()):
+        tap('opening-skip')
+    if any(node.get('key') == 'synopsis-skip' for node in layout()):
+        tap('synopsis-skip')
+    find('opening-hook')
+    assert any('22:00 断电' == text for text in texts())
+    if args.opening:
+        capture('briefing')
+    tap('accept-briefing')
     if not args.opening and not args.orientation:
         finish_prologue()
 
@@ -157,6 +178,80 @@ def finish_prologue():
     tap('evidence-handover')
     tap('返回核对')
     advance_until('第一幕 · 录音室 21:00')
+
+
+def check_synopsis():
+    manifest = json.loads(Path(__file__).with_name('voice-lines.json').read_text(encoding='utf-8'))
+    lines = [row['text'] for row in manifest if row['key'].startswith('synopsis_')]
+    assert len(lines) == 7
+
+    def read_all():
+        for line in lines:
+            assert find('synopsis-text')['text'] == line
+            tap('synopsis')
+
+    tap('进入广播站')
+    find('opening-video')
+    tap('opening-pause')
+    find('播放')
+    capture('film-paused')
+    tap('opening-pause')
+    find('暂停')
+    tap('opening-skip')
+    find('opening-briefing')
+    tap('返回首页')
+    tap('open-synopsis')
+    assert find('synopsis-text')['text'] == lines[0]
+    tap('synopsis')
+    assert find('synopsis-text')['text'] == lines[1]
+    hdc('shell', 'uitest', 'uiInput', 'keyEvent', 'Back')
+    assert find('synopsis-text')['text'] == lines[0]
+    capture('portrait-first')
+    read_all()
+    find(HOME_TITLE)
+    hdc('shell', 'aa', 'force-stop', bundle)
+    launch()
+    tap('进入广播站')
+    find('opening-briefing')
+    tap('accept-briefing')
+    finish_prologue()
+    saved_line = next(row['text'] for row in manifest if row['key'] == 'recording_0')
+    find(saved_line)
+    hdc('shell', 'aa', 'force-stop', bundle)
+    launch()
+    tap('继续收听')
+    find('第一幕 · 录音室 21:00')
+    find(saved_line)
+    assert not any(node.get('key') == 'synopsis' for node in layout())
+    tap('‹  返回')
+    tap('open-synopsis')
+    hdc('shell', 'uitest', 'uiInput', 'keyEvent', 'Back')
+    find(HOME_TITLE)
+    tap('open-synopsis')
+    read_all()
+    find(HOME_TITLE)
+    tap('切换横屏')
+    find('切换竖屏')
+    tap('open-opening')
+    find('opening-video')
+    capture('film-landscape')
+    tap('opening-skip')
+    find(HOME_TITLE)
+    tap('open-synopsis')
+    for line in lines[:-1]:
+        assert find('synopsis-text')['text'] == line
+        tap('synopsis')
+    assert find('synopsis-text')['text'] == lines[-1]
+    find('轻点继续')
+    left, top, right, bottom = bounds_of(find('synopsis'))
+    assert right - left > bottom - top
+    capture('landscape-last')
+    tap('synopsis-skip')
+    find(HOME_TITLE)
+    tap('切换竖屏')
+    find('切换横屏')
+    log('Synopsis: seven cards, back, persistent read state, direct resume and landscape replay passed.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
 
 
 def stage_slots(*actors):
@@ -214,7 +309,7 @@ def check_stage():
     find('能确认的都在这两行里了。')
     studio = stage_slots('xu', 'ning')
     assert studio['actor-xu'][2] == studio['actor-ning'][0]
-    assert studio['actor-ning'][0] == hallway['actor-ning'][0]
+    assert hallway['actor-ning'][0] < studio['actor-ning'][0] < hallway['actor-ning'][2]
     capture('xu-speaking')
     advance_until('我知道。我只想知道', prefix=True)
     find('我知道。我只想知道，剩下的空白谁来填。')
@@ -293,23 +388,102 @@ def play(opening, hallway, final, ending, capture_stage=False, review='keep', ch
     log(f'{opening} → {hallway} → {review} → {final} → {ending}')
 
 
+def course_check():
+    """Show the same invite with only one earlier decision changed."""
+    for review, ending in [('agree', '把自己的声音留下'), ('keep', '把余下的事留在档案袋里')]:
+        start_new()
+        advance_until('choice-ask', limit=90)
+        tap('choice-ask')
+        advance_until('choice-honest', limit=90)
+        tap('choice-honest')
+        verify_evidence(review, check_gate=review == 'keep')
+        advance_until('choice-invite', limit=90)
+        stage_slots('xu', 'ning')
+        capture(review + '-invite')
+        tap('choice-invite')
+        line = '如果我讲到一半，停下来呢？'
+        find(line)
+        if review == 'agree':
+            capture('before')
+            old = hdc('shell', 'pidof', bundle)
+            assert old
+            hdc('shell', 'aa', 'force-stop', bundle)
+            assert not hdc('shell', 'pidof', bundle)
+            launch()
+            find('继续收听')
+            new = hdc('shell', 'pidof', bundle)
+            assert new and old != new
+            capture('continue')
+            tap('继续收听')
+            find(line)  # No advance after restore.
+            capture('after')
+            log(f'{old} -> {new}: restored {line} without advancing.')
+        else:
+            advance_until('但不是今晚。')
+            capture('decline')
+        advance_until(ending, limit=90)
+        capture(review + '-ending')
+        log(f'ask/honest/{review}/invite -> {ending}')
+    start_new()
+    advance_until('choice-listen', limit=90)
+    tap('choice-listen')
+    advance_until('choice-honest', limit=90)
+    tap('choice-honest')
+    verify_evidence('keep')
+    advance_until('choice-air', limit=90)
+    tap('choice-air')
+    advance_until('所有人都听见了', limit=90)
+    capture('aired')
+    tap('回到首页')
+    find('结局 3 / 3')
+    capture('collected')
+    log('listen/honest/keep/air -> 所有人都听见了. Collection 3/3.')
+    (out / 'results.txt').write_text(chr(10).join(report) + chr(10), encoding='utf-8')
+
+
 hdc('shell', 'aa', 'force-stop', bundle)
 launch()
 advance_until(HOME_TITLE)
 assert '本地存档暂时不可用，本轮进度不会被保存。' not in texts()
 if not args.stage:
     capture('home')
+if args.course:
+    course_check()
+    sys.exit(0)
+if args.synopsis:
+    check_synopsis()
+    sys.exit(0)
 start_new()
 if args.orientation:
     find('序章 · 广播站门口 20:47')
     tap('设置')
-    tap('预览横屏')
-    find('landscape-assets-needed')
-    capture('wide-fallback')
-    tap('返回竖屏')
+    tap('切换横屏')
+    for _ in range(8):
+        left, top, right, bottom = bounds_of(find('scene-background'))
+        if right - left > bottom - top:
+            break
+        time.sleep(0.3)
+    else:
+        raise AssertionError('Stage did not rotate to landscape')
     find('序章 · 广播站门口 20:47')
+    capture('wide-prologue')
+    finish_prologue()
+    advance_until('wide-choices')
+    bubble = bounds_of(find('dialogue-bubble'))
+    actions = [bounds_of(find('choice-' + key)) for key in ('listen', 'timeline', 'ask')]
+    assert all(bubble[2] <= item[0] and item[3] <= bottom for item in actions)
+    capture('wide-choices')
+    tap('tape-open')
+    find('tape-deck')
+    capture('wide-tape')
+    tap('tape-close')
+    tap('设置')
+    tap('返回竖屏')
+    find('第一幕 · 录音室 21:00')
+    find('从哪儿开始？你定。')
+    assert not any(node.get('key') == 'wide-choices' for node in layout())
     capture('portrait-restored')
-    log('Native landscape fallback and return to the original portrait line passed.')
+    log('Landscape prologue, choice layout, tape controls and return to the same line in portrait passed.')
     (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
     sys.exit(0)
 if args.props:
@@ -433,6 +607,7 @@ assert '对白记录' in texts() and '你先看节目单，我把卷带机的电
 tap('关闭')
 assert main_line in texts()
 # Restart immediately after the interactions. The saved line must be unchanged.
+
 hdc('shell', 'aa', 'force-stop', bundle)
 launch()
 tap('继续收听')
@@ -461,7 +636,8 @@ assert not hdc('shell', 'pidof', bundle), 'Application process remained after st
 capture('stopped')
 launch()
 tap('继续收听')
-advance_until('如果我讲到一半，停下来呢？')
+# Do not advance: a restore to an earlier line must fail this check.
+find('如果我讲到一半，停下来呢？')
 capture('resume')
 log(f'killed PID {before}, restarted into the same line, new PID {hdc("shell", "pidof", bundle)}')
 
