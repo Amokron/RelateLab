@@ -1,6 +1,12 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { decodeSave, encodeSave, GameState } from './Game';
+import { VERSION } from './Game';
+
+export interface RestoredSave {
+  state: GameState;
+  rewrittenChapter: boolean;
+}
 
 const SLOT_KEY: string = 'chapter-v1';
 const ENDINGS_KEY: string = 'endings-v1';
@@ -16,7 +22,7 @@ export class SaveSlot {
     return new SaveSlot(await preferences.getPreferences(context, { name: 'relatelab_progress' }));
   }
 
-  async load(): Promise<GameState | undefined> {
+  async load(): Promise<RestoredSave | undefined> {
     if (!await this.preferences.has(SLOT_KEY)) {
       return undefined;
     }
@@ -24,7 +30,9 @@ export class SaveSlot {
     if (typeof data !== 'string') {
       throw new Error('Save is not text');
     }
-    return decodeSave(data);
+    const state = decodeSave(data);
+    const stored = JSON.parse(data) as GameState;
+    return { state: state, rewrittenChapter: stored.version !== VERSION };
   }
 
   async save(state: GameState): Promise<void> {

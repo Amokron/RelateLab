@@ -24,7 +24,7 @@ export interface LogEntry {
   text: string;
 }
 
-export const VERSION: number = 3;
+export const VERSION: number = 4;
 export const CHAPTER_NODES: string[] = ['recording', 'hall', 'review', 'studio'];
 const MAX_HISTORY: number = CHAPTER_NODES.length;
 const MAX_SAVE_LENGTH: number = 4096;
@@ -32,7 +32,7 @@ const MAX_SAVE_LENGTH: number = 4096;
 export function newGame(): GameState {
   return {
     version: VERSION,
-    node: 'recording',
+    node: 'prologue',
     line: 0,
     ning: initialRelation(),
     xu: initialRelation(),
@@ -68,7 +68,7 @@ function sceneLines(node: string, history: string[]): Line[] {
     return lines;
   }
   const final = lines.length - 1;
-  return lines.slice(0, final).concat([studioRecall(history[2]), lines[final]]);
+  return lines.slice(0, final).concat(studioRecall(history[2]), [lines[final]]);
 }
 
 /** All lines reachable at the current node: scene lines plus any reaction. */
@@ -105,6 +105,9 @@ export function isLastLine(state: GameState): boolean {
 }
 
 export function nextNode(state: GameState): string {
+  if (state.node === 'prologue') {
+    return 'recording';
+  }
   if (state.node === 'recording') {
     return 'hall';
   }
@@ -129,6 +132,9 @@ export function advance(state: GameState): GameState {
   const all: Line[] = linesFor(state);
   if (state.line < all.length - 1) {
     return withLine(state, state.line + 1);
+  }
+  if (state.node === 'prologue') {
+    return atSceneStart(state, 'recording');
   }
   if (scene.ending || scene.choices.length === 0) {
     return state;
@@ -215,6 +221,15 @@ function originalIndex(lines: Line[], start: number, end: number): number {
 /** Rebuild the reading log from the beginning of the chapter. */
 export function logFor(state: GameState): LogEntry[] {
   const entries: LogEntry[] = [];
+  const intro = sceneFor('prologue');
+  const introCount = state.node === 'prologue' ? state.line + 1 : intro.lines.length;
+  for (let index = 0; index < introCount; index++) {
+    const line = intro.lines[index];
+    entries.push({ scene: intro.title, speaker: line.speaker, text: line.text });
+  }
+  if (state.node === 'prologue') {
+    return entries;
+  }
   for (let index = 0; index < CHAPTER_NODES.length; index++) {
     const node: string = CHAPTER_NODES[index];
     const scene: Scene = sceneFor(node);
@@ -292,22 +307,32 @@ export function decodeSave(raw: string): GameState {
   if (candidate === null || typeof candidate !== 'object') {
     throw new Error('Invalid save format');
   }
-  const legacy = candidate.version === 1 || candidate.version === 2;
+  const legacy = candidate.version === 1 || candidate.version === 2 || candidate.version === 3;
   if ((!legacy && candidate.version !== VERSION) || !Array.isArray(candidate.history) ||
-    candidate.history.length > (legacy ? 3 : MAX_HISTORY)) {
+    candidate.history.length > (candidate.version < 3 ? 3 : MAX_HISTORY)) {
     throw new Error('Invalid save format');
   }
-  const history = saveHistory(candidate, legacy);
+  const history = saveHistory(candidate, candidate.version < 3);
   if (candidate.version === 1) {
-    return migrateV1(candidate, history);
+    const state = replayToChoiceEnd(history);
+    if (candidate.node !== nextNode(state)) {
+      throw new Error('Save does not match its choice history');
+    }
+    return atSceneStart(state, candidate.node);
   }
   if (typeof candidate.line !== 'number' || candidate.line < 0 ||
     Math.floor(candidate.line) !== candidate.line) {
     throw new Error('Invalid save position');
   }
   let state: GameState = replayToChoiceEnd(history);
+  if (!sameRelation(state.ning, candidate.ning) || !sameRelation(state.xu, candidate.xu)) {
+    throw new Error('Save does not match its choice history');
+  }
+  if (legacy) {
+    return restartLegacyScene(candidate, history, state);
+  }
   let guard: number = 0;
-  while (state.node !== candidate.node || !sameSaveLine(state, candidate.line, legacy)) {
+  while (state.node !== candidate.node || state.line !== candidate.line) {
     const next: GameState = advance(state);
     if (next.line === state.line && next.node === state.node) {
       throw new Error('Save position does not match its choice history');
@@ -317,9 +342,6 @@ export function decodeSave(raw: string): GameState {
     if (guard > 512) {
       throw new Error('Invalid save position');
     }
-  }
-  if (!sameRelation(state.ning, candidate.ning) || !sameRelation(state.xu, candidate.xu)) {
-    throw new Error('Save does not match its choice history');
   }
   return state;
 }
@@ -348,21 +370,59 @@ function isOldEnding(node: string): boolean {
   return node === 'voice' || node === 'statement' || node === 'aired';
 }
 
-function sameSaveLine(state: GameState, line: number, legacy: boolean): boolean {
-  if (!legacy) {
-    return state.line === line;
-  }
-  const lines = linesFor(state);
-  return lines[state.line].cue === undefined && originalIndex(lines, 0, state.line) === line;
+interface PreviousScene {
+  node: string;
+  v2: number;
+  v3: number;
 }
 
-/** Accept v1 saves (scene only) by replaying them to the start of their scene. */
-function migrateV1(candidate: GameState, history: string[]): GameState {
-  const state: GameState = replayToChoiceEnd(history);
-  const node: string = nextNode(state);
-  if (candidate.node !== node) {
-    throw new Error('Save does not match its choice history');
+// Original position bounds from the v2 and v3 scripts. Content can change without
+// making an out-of-range or out-of-order legacy save valid.
+const PREVIOUS_SCENES: PreviousScene[] = [
+  { node: 'recording', v2: 7, v3: 14 }, { node: 'hall', v2: 4, v3: 9 },
+  { node: 'review', v2: 0, v3: 8 }, { node: 'studio', v2: 6, v3: 14 },
+  { node: 'voice', v2: 6, v3: 11 }, { node: 'statement', v2: 6, v3: 10 },
+  { node: 'aired', v2: 6, v3: 10 }
+];
+
+function previousReactionLength(choice: string, version: number, decline: boolean): number {
+  switch (choice) {
+    case 'listen': return version === 2 ? 4 : 5;
+    case 'timeline':
+    case 'ask': return version === 2 ? 3 : 4;
+    case 'honest': return version === 2 ? 4 : 6;
+    case 'scope': return version === 2 ? 4 : 5;
+    case 'push': return version === 2 ? 3 : 5;
+    case 'air': return 5;
+    case 'invite': return decline ? 5 : 3;
+    default: return 3;
   }
+}
+
+function restartLegacyScene(candidate: GameState, history: string[], state: GameState): GameState {
+  const previous = PREVIOUS_SCENES.find((scene: PreviousScene) => scene.node === candidate.node);
+  const phase = CHAPTER_NODES.indexOf(candidate.node);
+  const base = previous === undefined ? 0 : (candidate.version === 2 ? previous.v2 : previous.v3);
+  if (base === 0) {
+    throw new Error('Unknown legacy scene');
+  }
+  if (phase === -1) {
+    if (history.length !== MAX_HISTORY || nextNode(state) !== candidate.node || candidate.line >= base) {
+      throw new Error('Invalid legacy ending');
+    }
+    return atSceneStart(state, candidate.node);
+  }
+  const inReaction = candidate.line >= base;
+  const expectedHistory = phase + (inReaction ? 1 : 0);
+  if (history.length !== expectedHistory || (inReaction &&
+    candidate.line >= base + previousReactionLength(history[phase], candidate.version, !allowsVoice(state.ning)))) {
+    throw new Error('Invalid legacy position');
+  }
+  const start = candidate.node === 'review' ? CHAPTER_NODES.indexOf('hall') : phase;
+  return atSceneStart(replayToChoiceEnd(history.slice(0, start)), CHAPTER_NODES[start]);
+}
+
+function atSceneStart(state: GameState, node: string): GameState {
   return {
     version: VERSION,
     node: node,

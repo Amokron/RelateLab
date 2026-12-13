@@ -11,7 +11,7 @@ import {
 } from '../game/Game';
 import { SaveSlot } from '../game/SaveSlot';
 import type { Choice, Evidence, Line } from '../game/Story';
-import { asideAt, EVIDENCE, endingTitle, isEnding, sceneFor } from '../game/Story';
+import { asideAt, EVIDENCE, INTRO_DOCS, endingTitle, isEnding, sceneFor } from '../game/Story';
 
 const INK: string = '#0D191E';
 const PAPER: string = '#F4EADE';
@@ -45,6 +45,9 @@ struct Index {
   @State private showSettings: boolean = false;
   @State private evidenceIndex: number = -1;
   @State private readEvidence: string[] = [];
+  @State private introActor: string = '';
+  private introduced: Set<string> = new Set<string>();
+  private introTimer: number = -1;
   private focusTimer: number = -1;
   private asideCounts: Map<string, number> = new Map<string, number>();
   @State private endings: string[] = [];
@@ -78,6 +81,7 @@ struct Index {
   aboutToDisappear(): void {
     this.clearTimers();
     this.clearFocus();
+    clearTimeout(this.introTimer);
     if (this.audio !== undefined) {
       this.audio.stopAll();
     }
@@ -103,8 +107,11 @@ struct Index {
     try {
       const saved = await slot.load();
       if (saved !== undefined) {
-        this.progress = saved;
+        this.progress = saved.state;
         this.hasSave = true;
+        if (saved.rewrittenChapter) {
+          this.notice = '台词已改为逐句版本，这一幕需要重读。';
+        }
       }
     } catch (error) {
       this.notice = '上次存档无法读取，可以重新开始。';
@@ -135,6 +142,7 @@ struct Index {
 
   private begin(): void {
     this.asideCounts.clear();
+    this.introduced.clear();
     this.progress = newGame();
     this.hasSave = true;
     this.notice = '';
@@ -175,6 +183,8 @@ struct Index {
 
   private goHome(): void {
     this.clearTimers();
+    clearTimeout(this.introTimer);
+    this.introActor = '';
     this.screen = 'home';
     this.showEnding = false;
     this.showLog = false;
@@ -214,13 +224,31 @@ struct Index {
     this.speaking = line.speaker === 'narration' ? '' : line.speaker;
     this.focusOn(this.speaking);
     this.revealed = 0;
-    this.startReveal(line.text.length);
+    if (!this.introduce(line.speaker)) {
+      this.startReveal(line.text.length);
+    }
     if (this.audio !== undefined) {
       this.audio.playVoice(voiceKey(this.progress));
     }
     if (isEnding(this.progress.node) && this.unlocked !== this.progress.node) {
       this.unlockEnding(this.progress.node);
     }
+  }
+
+  private introduce(speaker: string): boolean {
+    if (speaker === 'narration' || this.introduced.has(speaker)) {
+      return false;
+    }
+    this.introduced.add(speaker);
+    this.introActor = speaker;
+    this.introTimer = setTimeout((): void => { this.closeIntroduction(); }, 1200);
+    return true;
+  }
+
+  private closeIntroduction(): void {
+    clearTimeout(this.introTimer);
+    this.introActor = '';
+    this.resumeReading();
   }
 
   private async unlockEnding(id: string): Promise<void> {
@@ -272,7 +300,7 @@ struct Index {
   private scheduleAuto(): void {
     this.clearAutoTimer();
     if (!this.auto || this.showLog || this.showEnding || this.showSettings ||
-      this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
+      this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 || this.introActor !== '' ||
       canChoose(this.progress) || this.awaitingEvidence()) {
       return;
     }
@@ -289,6 +317,10 @@ struct Index {
   }
 
   private tapNext(): void {
+    if (this.introActor !== '') {
+      this.closeIntroduction();
+      return;
+    }
     if (this.asideActor !== '') {
       this.closeAside();
       return;
@@ -377,7 +409,7 @@ struct Index {
 
   private canInspect(actor: string): boolean {
     return this.screen === 'chapter' && !this.busy && !this.showLog && !this.showSettings &&
-      this.roleActor === '' && !this.showEnding && this.evidenceIndex === -1 &&
+      this.roleActor === '' && !this.showEnding && this.evidenceIndex === -1 && this.introActor === '' &&
       actorPresent(this.progress.node, this.progress.line, actor);
   }
 
@@ -433,11 +465,19 @@ struct Index {
   }
 
   private awaitingEvidence(): boolean {
-    return currentLine(this.progress).prop === 'evidence' && this.readEvidence.length < EVIDENCE.length;
+    return this.readEvidence.length < this.openableDocs().length;
+  }
+
+  private openableDocs(): Evidence[] {
+    const prop = currentLine(this.progress).prop;
+    if (prop === 'intro-doc') {
+      return INTRO_DOCS;
+    }
+    return prop === 'evidence' ? EVIDENCE : [];
   }
 
   private openEvidence(index: number): void {
-    const evidence = EVIDENCE[index];
+    const evidence = this.openableDocs()[index];
     this.clearTimers();
     if (!this.readEvidence.includes(evidence.id)) {
       this.readEvidence = this.readEvidence.concat([evidence.id]);
@@ -452,7 +492,8 @@ struct Index {
 
   private resumeReading(): void {
     if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
-      this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1) {
+      this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
+      this.introActor !== '') {
       return;
     }
     const length = currentLine(this.progress).text.length;
@@ -472,7 +513,9 @@ struct Index {
     if (this.screen !== 'chapter') {
       return false;
     }
-    if (this.asideActor !== '') {
+    if (this.introActor !== '') {
+      this.closeIntroduction();
+    } else if (this.asideActor !== '') {
       this.closeAside();
     } else if (this.evidenceIndex !== -1) {
       this.closeEvidence();
@@ -514,6 +557,9 @@ struct Index {
 
   private actIndex(): number {
     const node: string = this.progress.node;
+    if (node === 'prologue') {
+      return -1;
+    }
     if (node === 'recording') {
       return 0;
     }
@@ -710,7 +756,7 @@ struct Index {
   @Builder
   private EvidenceCards() {
     Column({ space: 6 }) {
-      ForEach(EVIDENCE, (evidence: Evidence, index: number) => {
+      ForEach(this.openableDocs(), (evidence: Evidence, index: number) => {
         Button(evidence.label + (this.readEvidence.includes(evidence.id) ? '  ✓' : ''), { type: ButtonType.Normal })
           .width('100%').height(46).borderRadius(12)
           .fontSize(15).fontColor(PAPER).backgroundColor('#F2203339')
@@ -741,7 +787,8 @@ struct Index {
   private DialogueControls() {
     Row({ space: 10 }) {
       Text(this.asideActor !== '' ? '轻点返回对白' :
-        (this.showChoices() ? '选择一个行动' : (this.awaitingEvidence() ? '先查看两份记录' :
+        (this.showChoices() ? '选择一个行动' : (this.awaitingEvidence() ?
+          (this.progress.node === 'prologue' ? '先翻开交接册' : '先查看两份记录') :
           (this.auto ? '自动播放中' : '轻点继续'))))
         .fontSize(11).fontColor('#BFCAC4')
         .height('100%').id('dialogue-next')
@@ -777,7 +824,7 @@ struct Index {
           if (this.showChoices()) {
             this.ActionCards()
           }
-          if (this.asideActor === '' && currentLine(this.progress).prop === 'evidence' &&
+          if (this.asideActor === '' && this.openableDocs().length > 0 &&
             this.revealed >= currentLine(this.progress).text.length) {
             this.EvidenceCards()
           }
@@ -800,6 +847,18 @@ struct Index {
     }
     .width('100%').height('100%').backgroundColor(INK)
     .constraintSize({ maxWidth: 560 })
+  }
+
+  @Builder
+  private Introduction() {
+    Column({ space: 5 }) {
+      Text(this.speakerName(this.introActor)).fontSize(20).fontColor(PAPER)
+      Text(this.introActor === 'xu' ? '末期节目负责人 · 想核对旧录音' : '当年值班员 · 想先确认公开范围')
+        .fontSize(13).fontColor(ACCENT)
+    }
+    .padding({ left: 17, right: 17, top: 10, bottom: 11 })
+    .backgroundColor(PANEL_DEEP).borderRadius(16).id('actor-introduction')
+    .onClick((): void => { this.closeIntroduction(); })
   }
 
   @Builder
@@ -1012,7 +1071,10 @@ struct Index {
         this.DetailSheet()
       }
       if (this.evidenceIndex !== -1) {
-        this.EvidenceSheet(EVIDENCE[this.evidenceIndex])
+        this.EvidenceSheet(this.openableDocs()[this.evidenceIndex])
+      }
+      if (this.introActor !== '') {
+        this.Introduction()
       }
       if (this.showEnding) {
         Column() {

@@ -28,7 +28,8 @@ const {
   advance, allowsVoice, canChoose, choose, currentLine, decodeSave, endingId,
   isLastLine, linesFor, logFor, newGame, nextNode, voiceKey
 } = await import('../entry/src/main/ets/game/Game.ets');
-const { ASIDES, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
+const { ASIDES, EVIDENCE, INTRO_DOCS, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
+const { FACTS, minutesBetween } = await import('../entry/src/main/ets/game/Facts.ets');
 const { actorPresent, emotionSymbol, expressionAsset, notesFor } =
   await import('../entry/src/main/ets/game/Performance.ets');
 const reference = JSON.parse(readFileSync(new URL('./python-reference.json', import.meta.url), 'utf8'));
@@ -135,6 +136,8 @@ for (const opening of OPENINGS) {
         for (const step of trace) {
           const line = currentLine(step);
           const key = voiceKey(step);
+          assert.ok(Array.from(line.text).length <= (line.speaker === 'narration' ? 30 : 24),
+            key + ' exceeds the dialogue limit: ' + line.text);
           assert.ok(portraits.has(line.expression), 'Invalid expression at ' + key);
           if (line.speaker !== 'narration') {
             assert.ok(actorPresent(step.node, step.line, line.speaker), 'Speaker missing at ' + key);
@@ -160,7 +163,7 @@ for (const ending of ['voice', 'statement', 'aired']) {
   console.log('Reachable', ending, byEnding[ending].length, 'routes');
 }
 assert.equal(routes, 81);
-assert.ok(Math.min(...routeLengths) > 60);
+assert.ok(Math.min(...routeLengths) > 100);
 console.log(`All ${routes} routes and ${savePoints} save restore points passed. Length ${Math.min(...routeLengths)}–${Math.max(...routeLengths)} lines.`);
 console.log(`Voice ids: ${seen.size} unique dialogue and narration lines.`);
 
@@ -198,7 +201,7 @@ for (const start of [0, Number.EPSILON, 1 - Number.EPSILON, 1]) {
 console.log('Bounds at 0 / 1 and exact branch thresholds passed.');
 
 // Declining the invite keeps the same reaction but adds two honest lines.
-const studioBase = sceneFor('studio').lines.length + 1;
+const studioBase = sceneFor('studio').lines.length + 2;
 const declinedTrace = play({ recording: 'timeline', hall: 'honest', review: 'keep', studio: 'invite' }).trace;
 const declinedState = declinedTrace.filter((step) => step.node === 'studio' && step.line >= studioBase).pop();
 const declinedLines = linesFor(declinedState).map((line) => line.text);
@@ -232,15 +235,40 @@ const legacy = JSON.stringify({
   history: ['ask', 'scope']
 });
 const migrated = decodeSave(legacy);
-assert.equal(migrated.version, 3);
+assert.equal(migrated.version, 4);
 assert.equal(migrated.node, 'studio');
 assert.equal(migrated.line, 0);
 assert.deepEqual(migrated.history, ['ask', 'scope', 'keep']);
-const sameLine = acceptedTrace.find((step) => step.node === 'studio' && voiceKey(step) === 'studio_3');
-const legacyV2 = { ...sameLine, version: 2, line: 3, history: ['ask', 'scope'] };
-assert.deepEqual(decodeSave(JSON.stringify(legacyV2)), sameLine);
-const oldReaction = acceptedTrace.find((step) => voiceKey(step) === 'studio_invite_2');
+const studioStart = acceptedTrace.find((step) => step.node === 'studio');
 assert.deepEqual(decodeSave(JSON.stringify({
-  ...oldReaction, version: 2, line: 8, history: ['ask', 'scope', 'invite']
-})), oldReaction);
-console.log('v1 scene and v2 dialogue / reaction saved positions migrated to v3.');
+  ...studioStart, version: 2, line: 3, history: ['ask', 'scope']
+})), studioStart);
+const oldReaction = acceptedTrace.find((step) => step.node === 'studio' && step.history.length === 4);
+assert.deepEqual(decodeSave(JSON.stringify({
+  ...oldReaction, version: 3, line: 14
+})), studioStart);
+const reviewStart = acceptedTrace.find((step) => step.node === 'review');
+const hallStart = acceptedTrace.find((step) => step.node === 'hall');
+assert.deepEqual(decodeSave(JSON.stringify({
+  ...reviewStart, version: 3, line: 7
+})), hallStart);
+assert.throws(() => decodeSave(JSON.stringify({ ...oldReaction, version: 3, line: 99 })));
+console.log('Legacy histories are validated and the current act restarts in v4.');
+
+const prologue = sceneFor('prologue');
+assert.ok(prologue.lines.length >= 10 && prologue.lines.length <= 14);
+assert.equal(prologue.choices.length, 0);
+assert.equal(prologue.lines.at(-1).prop, 'intro-doc');
+assert.equal(newGame().node, prologue.id);
+const declaredTimes = new Set(Object.values(FACTS));
+for (const doc of EVIDENCE.concat(INTRO_DOCS)) {
+  for (const time of doc.text.matchAll(/[0-9]{2}:[0-9]{2}/g)) {
+    assert.ok(declaredTimes.has(time[0]));
+  }
+}
+assert.equal(minutesBetween(FACTS.micPause, FACTS.micResume), 2);
+assert.equal(minutesBetween(FACTS.micPause, FACTS.lineCut), 3);
+assert.ok(EVIDENCE[0].text.includes(FACTS.micSigner));
+assert.ok(EVIDENCE[1].text.includes(FACTS.lineSigner));
+assert.ok(INTRO_DOCS[0].text.includes(FACTS.powerCut));
+console.log('Prologue, one-beat lengths and shared evidence facts verified.');

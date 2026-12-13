@@ -52,7 +52,7 @@ export class AudioDirector {
       return;
     }
     this.voiceActive = true;
-    const path: string = 'voice/' + key + '.wav';
+    const path: string = 'voice/v4/' + key + '.wav';
     try {
       const fd = await this.context.resourceManager.getRawFd(path);
       if (token !== this.token) {

@@ -22,6 +22,7 @@ mode.add_argument('--screen', choices=['360x780', '412x915'],
                   help='Capture a shorter layout check on a device configured to this size in vp.')
 mode.add_argument('--stage', action='store_true', help='Check portrait and background transitions.')
 mode.add_argument('--content', action='store_true', help='Check the evidence gate and two contrasting endings.')
+mode.add_argument('--opening', action='store_true', help='Check the prologue and tutorial document.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
@@ -31,6 +32,8 @@ elif args.stage:
     out = out / 'stage'
 elif args.content:
     out = out / 'expanded'
+elif args.opening:
+    out = out / 'opening'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
@@ -136,6 +139,15 @@ def start_new():
         tap('重新开始')
     else:
         tap('进入广播站')
+    if not args.opening:
+        finish_prologue()
+
+
+def finish_prologue():
+    advance_until('evidence-handover')
+    tap('evidence-handover')
+    tap('返回核对')
+    advance_until('第一幕 · 录音室 21:00')
 
 
 def stage_slots(*actors):
@@ -279,6 +291,23 @@ assert '本地存档暂时不可用，本轮进度不会被保存。' not in tex
 if not args.stage:
     capture('home')
 start_new()
+if args.opening:
+    find('序章 · 广播站门口 20:47')
+    capture('prologue')
+    advance_until('actor-introduction')
+    capture('introduction')
+    advance_until('evidence-handover')
+    tap('dialogue-next')
+    assert '先翻开交接册' in texts()
+    tap('evidence-handover')
+    assert any('22:00' in text and '签名' in text for text in texts())
+    capture('handover')
+    tap('返回核对')
+    advance_until('第一幕 · 录音室 21:00')
+    capture('first-act')
+    log('Opening checks passed: prologue, timed introduction, tutorial document and Act I.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+    sys.exit(0)
 if args.content:
     play('先问一句：她愿意吗', '坦白你听见了什么', '请林宁自己说', '把自己的声音留下',
          review='agree', check_gate=True)

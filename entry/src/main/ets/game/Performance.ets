@@ -43,6 +43,9 @@ export function actorPresent(node: string, line: number, actor: string): boolean
   if (actor !== 'xu' && actor !== 'ning') {
     return false;
   }
+  if (node === 'prologue') {
+    return actor === 'xu' && line >= 4;
+  }
   if (node === 'recording') {
     return actor === 'xu' && line >= 2;
   }
@@ -50,14 +53,14 @@ export function actorPresent(node: string, line: number, actor: string): boolean
     return actor === 'ning';
   }
   if (node === 'aired') {
-    return line < 3 || actor === 'xu';
+    return line < 8 || actor === 'xu';
   }
   return node === 'studio' || node === 'voice' || node === 'statement';
 }
 
 export function notesFor(node: string, line: number, actor: string): CharacterNotes {
   if (actor === 'xu') {
-    if (node === 'recording') {
+    if (node === 'prologue' || node === 'recording') {
       return {
         goal: '在停播前核对旧录音，弄清那晚到底发生了什么。',
         boundary: '不能把留言板上的说法当成事实。',
