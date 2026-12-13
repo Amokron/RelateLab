@@ -24,6 +24,7 @@ mode.add_argument('--stage', action='store_true', help='Check portrait and backg
 mode.add_argument('--content', action='store_true', help='Check the evidence gate and two contrasting endings.')
 mode.add_argument('--opening', action='store_true', help='Check the prologue and tutorial document.')
 mode.add_argument('--motion', action='store_true', help='Check the stage during rapid advances and overlays.')
+mode.add_argument('--props', action='store_true', help='Check evidence paper and the reel-to-reel player.')
 args = parser.parse_args()
 hdc_path, target = args.hdc_path, args.target
 out = Path(__file__).resolve().parent / 'local'
@@ -37,6 +38,8 @@ elif args.opening:
     out = out / 'opening'
 elif args.motion:
     out = out / 'motion'
+elif args.props:
+    out = out / 'props'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
@@ -242,7 +245,7 @@ def verify_evidence(review, check_gate=False):
         assert '先查看两份记录' in texts()
     tap('evidence-program')
     if check_gate:
-        assert any('21:49' in text and '21:51' in text for text in texts())
+        assert {'21:49', '21:51', '林宁'}.issubset(texts())
         capture('program')
     tap('返回核对')
     if check_gate:
@@ -257,7 +260,7 @@ def verify_evidence(review, check_gate=False):
         tap('返回核对')
     tap('evidence-control')
     if check_gate:
-        assert any('21:52' in text for text in texts())
+        assert {'21:52', '值班员', '外送中止，本地录音继续'}.issubset(texts())
         capture('control')
     tap('返回核对')
     advance_until('choice-' + review)
@@ -294,6 +297,35 @@ assert '本地存档暂时不可用，本轮进度不会被保存。' not in tex
 if not args.stage:
     capture('home')
 start_new()
+if args.props:
+    tap('tape-open')
+    find('还没有可回听的片段')
+    find('atmosphere-paused')
+    tap('tape-close')
+    advance_until('choice-listen')
+    tap('choice-listen')
+    advance_until('你记下计数器', prefix=True)
+    tap('tape-open')
+    tap('tape-play')
+    find('暂停')
+    time.sleep(1.6)
+    assert find('tape-counter')['text'] != '00:00'
+    capture('playing')
+    tap('tape-stop')
+    stopped = find('tape-counter')['text']
+    time.sleep(0.5)
+    assert find('tape-counter')['text'] == stopped
+    tap('tape-rewind')
+    find('00:00')
+    tap('tape-close')
+    assert 'tape-deck' not in [node.get('key') for node in layout()]
+    find('atmosphere-running')
+    advance_until('choice-scope')
+    tap('choice-scope')
+    verify_evidence('keep', check_gate=True)
+    log('Tape unlock, playback, counter, stop and rewind passed. Both papers, overlay pause and restart gate passed.')
+    (out / 'results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8')
+    sys.exit(0)
 if args.motion:
     advance_until('actor-xu')
     original = stage_slots('xu')

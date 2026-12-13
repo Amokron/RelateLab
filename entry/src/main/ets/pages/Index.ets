@@ -4,6 +4,8 @@ import { StageActor } from '../components/StageActor';
 import { StageAtmosphere } from '../components/StageAtmosphere';
 import { StageCue } from '../components/StageCue';
 import { StageImage } from '../components/StageImage';
+import { PropPaper } from '../components/PropPaper';
+import { TapeDeck } from '../components/TapeDeck';
 import { AudioDirector } from '../game/Audio';
 import type { ActorAction, ActorSprite, CharacterNotes, Expression } from '../game/Performance';
 import { actorPresent, notesFor, spriteFor } from '../game/Performance';
@@ -12,6 +14,7 @@ import {
   advance, canChoose, choose, currentLine, isLastLine, logFor, newGame, voiceKey
 } from '../game/Game';
 import { SaveSlot } from '../game/SaveSlot';
+import { evidencePaper, unlockedTape } from '../game/Props';
 import type { Choice, Evidence, Line } from '../game/Story';
 import { asideAt, EVIDENCE, INTRO_DOCS, endingTitle, isEnding, sceneFor } from '../game/Story';
 
@@ -53,6 +56,9 @@ struct Index {
   @State private showSettings: boolean = false;
   @State private evidenceIndex: number = -1;
   @State private readEvidence: string[] = [];
+  @State private tapeVisible: boolean = false;
+  @State private unfoldPaper: boolean = false;
+  private viewedPaper: Set<string> = new Set<string>();
   @State private introActor: string = '';
   private introduced: Set<string> = new Set<string>();
   private introTimer: number = -1;
@@ -171,6 +177,7 @@ struct Index {
   private begin(): void {
     this.asideCounts.clear();
     this.introduced.clear();
+    this.viewedPaper.clear();
     this.progress = newGame();
     this.hasSave = true;
     this.notice = '';
@@ -213,6 +220,7 @@ struct Index {
     this.clearTimers();
     clearTimeout(this.introTimer);
     this.introActor = '';
+    this.tapeVisible = false;
     this.screen = 'home';
     this.showEnding = false;
     this.showLog = false;
@@ -334,6 +342,7 @@ struct Index {
     this.clearAutoTimer();
     if (!this.auto || this.showLog || this.showEnding || this.showSettings ||
       this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 || this.introActor !== '' ||
+      this.tapeVisible ||
       canChoose(this.progress) || this.awaitingEvidence()) {
       return;
     }
@@ -359,7 +368,7 @@ struct Index {
       return;
     }
     if (this.screen !== 'chapter' || this.showLog || this.showEnding || this.showSettings || this.roleActor !== '' ||
-      this.evidenceIndex !== -1) {
+      this.evidenceIndex !== -1 || this.tapeVisible) {
       return;
     }
     if (this.busy) {
@@ -442,7 +451,7 @@ struct Index {
 
   private canInspect(actor: string): boolean {
     return this.screen === 'chapter' && !this.busy && !this.showLog && !this.showSettings &&
-      this.roleActor === '' && !this.showEnding && this.evidenceIndex === -1 && this.introActor === '' &&
+      this.roleActor === '' && !this.showEnding && this.evidenceIndex === -1 && this.introActor === '' && !this.tapeVisible &&
       actorPresent(this.progress.node, this.progress.line, actor);
   }
 
@@ -512,6 +521,9 @@ struct Index {
   private openEvidence(index: number): void {
     const evidence = this.openableDocs()[index];
     this.clearTimers();
+    const key = sceneFor(this.progress.node).act + '/' + evidence.id;
+    this.unfoldPaper = !this.viewedPaper.has(key);
+    this.viewedPaper.add(key);
     if (!this.readEvidence.includes(evidence.id)) {
       this.readEvidence = this.readEvidence.concat([evidence.id]);
     }
@@ -523,10 +535,21 @@ struct Index {
     this.resumeReading();
   }
 
+  private openTape(): void {
+    this.clearTimers();
+    this.audio?.stopVoice();
+    this.tapeVisible = true;
+  }
+
+  private closeTape(): void {
+    this.tapeVisible = false;
+    this.resumeReading();
+  }
+
   private resumeReading(): void {
     if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
       this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
-      this.introActor !== '' || (this.landscape && !this.wideBackgrounds)) {
+      this.introActor !== '' || this.tapeVisible || (this.landscape && !this.wideBackgrounds)) {
       return;
     }
     const length = currentLine(this.progress).text.length;
@@ -550,6 +573,8 @@ struct Index {
       this.closeIntroduction();
     } else if (this.asideActor !== '') {
       this.closeAside();
+    } else if (this.tapeVisible) {
+      this.closeTape();
     } else if (this.evidenceIndex !== -1) {
       this.closeEvidence();
     } else if (this.showSettings || this.roleActor !== '') {
@@ -637,7 +662,14 @@ struct Index {
         Text(this.chapterCaption()).fontSize(11).fontColor(DIM)
       }
       Blank()
-      Blank().width(60)
+      if (sceneFor(this.progress.node).background === 'studio') {
+        Text('卷带机').fontSize(12).fontColor(ACCENT)
+          .padding({ left: 8, right: 8, top: 9, bottom: 9 })
+          .backgroundColor('#B512262B').borderRadius(9).id('tape-open')
+          .onClick((): void => { this.openTape(); })
+      } else {
+        Blank().width(60)
+      }
     }
     .width('100%')
     .padding({ left: 18, right: 18, top: 14, bottom: 6 })
@@ -655,7 +687,7 @@ struct Index {
 
   private stageActive(): boolean {
     return this.foreground && !this.showLog && !this.showSettings && !this.showEnding && this.evidenceIndex === -1 &&
-      this.roleActor === '' && this.introActor === '' && this.asideActor === '';
+      this.roleActor === '' && this.introActor === '' && this.asideActor === '' && !this.tapeVisible;
   }
 
   private actorSprite(actor: string): ActorSprite {
@@ -844,6 +876,23 @@ struct Index {
       .padding({ left: 22, right: 22, top: 20, bottom: 24 })
       .backgroundColor(PANEL_DEEP).borderRadius({ topLeft: 22, topRight: 22 })
     }.width('100%').height('100%').backgroundColor('#99091519')
+  }
+
+  @Builder
+  private TapeOverlay() {
+    Column() {
+      Blank().layoutWeight(1).width('100%').onClick((): void => { this.closeTape(); })
+      Column() {
+        TapeDeck({
+          tapeKey: unlockedTape(this.progress), muted: this.muted, foreground: this.foreground,
+          onClose: () => this.closeTape()
+        })
+      }
+      .width(this.landscape ? '44%' : '62%').constraintSize({ minWidth: 268, maxWidth: 540 })
+      .margin({ bottom: 18 })
+    }
+    .width('100%').height('100%')
+    .backgroundColor('#66091519')
   }
 
   @Builder
@@ -1147,12 +1196,24 @@ struct Index {
         this.DetailSheet()
       }
       if (this.evidenceIndex !== -1 && (!this.landscape || this.wideBackgrounds)) {
-        this.EvidenceSheet(this.openableDocs()[this.evidenceIndex])
+        if (this.progress.node === 'prologue') {
+          this.EvidenceSheet(this.openableDocs()[this.evidenceIndex])
+        } else {
+          Stack() {
+            PropPaper({
+              document: evidencePaper(this.openableDocs()[this.evidenceIndex].id),
+              animateOpen: this.unfoldPaper, onClose: () => this.closeEvidence()
+            })
+          }.width('100%').height('100%').backgroundColor('#66091519')
+        }
       }
-      if (this.introActor !== '') {
+      if (this.tapeVisible && (!this.landscape || this.wideBackgrounds)) {
+        this.TapeOverlay()
+      }
+      if (this.introActor !== '' && (!this.landscape || this.wideBackgrounds)) {
         this.Introduction()
       }
-      if (this.showEnding) {
+      if (this.showEnding && (!this.landscape || this.wideBackgrounds)) {
         Column() {
           this.EndingCard()
         }

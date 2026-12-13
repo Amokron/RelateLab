@@ -30,6 +30,7 @@ const {
 } = await import('../entry/src/main/ets/game/Game.ets');
 const { ASIDES, EVIDENCE, INTRO_DOCS, asideAt, sceneFor, choiceFor, isEnding } = await import('../entry/src/main/ets/game/Story.ets');
 const { FACTS, minutesBetween } = await import('../entry/src/main/ets/game/Facts.ets');
+const { evidencePaper, unlockedTape } = await import('../entry/src/main/ets/game/Props.ets');
 const { actorPresent, emotionSymbol, expressionAsset, fallbackMotion, notesFor, spriteFor } =
   await import('../entry/src/main/ets/game/Performance.ets');
 const reference = JSON.parse(readFileSync(new URL('./python-reference.json', import.meta.url), 'utf8'));
@@ -276,4 +277,13 @@ assert.equal(minutesBetween(FACTS.micPause, FACTS.lineCut), 3);
 assert.ok(EVIDENCE[0].text.includes(FACTS.micSigner));
 assert.ok(EVIDENCE[1].text.includes(FACTS.lineSigner));
 assert.ok(INTRO_DOCS[0].text.includes(FACTS.powerCut));
+assert.deepEqual(evidencePaper('program').table.map((row) => [row.time, row.signer]),
+  [[FACTS.micPause, FACTS.micSigner], [FACTS.micResume, FACTS.micSigner]]);
+assert.deepEqual(evidencePaper('control').table.map((row) => [row.time, row.signer]),
+  [[FACTS.lineCut, FACTS.lineSigner]]);
+const tapeTrace = play({ recording: 'listen', hall: 'scope', review: 'keep', studio: 'invite' }).trace;
+assert.equal(unlockedTape(newGame()), '');
+assert.equal(unlockedTape(tapeTrace.find((state) => state.node === 'recording')), '');
+assert.equal(unlockedTape(tapeTrace.find((state) => currentLine(state).cue === 'counter')), 'recording_listen_2');
+assert.equal(unlockedTape(acceptedTrace.find((state) => state.node === 'studio')), 'voice_1');
 console.log('Prologue, one-beat lengths and shared evidence facts verified.');
