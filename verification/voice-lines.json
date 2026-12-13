@@ -1,0 +1,197 @@
+[
+  {
+    "key": "aired_3",
+    "speaker": "xu",
+    "text": "我们确实把那一晚讲清楚了。"
+  },
+  {
+    "key": "hall_1",
+    "speaker": "ning",
+    "text": "我听说你把那盘带子翻出来了。"
+  },
+  {
+    "key": "hall_2",
+    "speaker": "ning",
+    "text": "我不怕别人知道是我关的话筒。我怕的是后半截。"
+  },
+  {
+    "key": "hall_honest_0",
+    "speaker": "ning",
+    "text": "你听过了。"
+  },
+  {
+    "key": "hall_honest_1",
+    "speaker": "ning",
+    "text": "那我至少不用装作你还不知道。"
+  },
+  {
+    "key": "hall_honest_2",
+    "speaker": "ning",
+    "text": "那句话是我说的。她不希望被从耳机里听见第二次。"
+  },
+  {
+    "key": "hall_honest_3",
+    "speaker": "ning",
+    "text": "发出去之前，让我先听一遍。就一遍。"
+  },
+  {
+    "key": "hall_push_0",
+    "speaker": "ning",
+    "text": "讲清楚。"
+  },
+  {
+    "key": "hall_push_1",
+    "speaker": "ning",
+    "text": "用谁的话讲？你的，还是她的？"
+  },
+  {
+    "key": "hall_scope_0",
+    "speaker": "ning",
+    "text": "那你自己怎么想？"
+  },
+  {
+    "key": "hall_scope_2",
+    "speaker": "ning",
+    "text": "……好。那我说我要什么：发之前，先让我听。"
+  },
+  {
+    "key": "hall_scope_3",
+    "speaker": "ning",
+    "text": "我不需要你替我说。我需要你先让我知道。"
+  },
+  {
+    "key": "recording_2",
+    "speaker": "xu",
+    "text": "你来了。这盘带子是六年前最后一次排练的录音，出事以后一直锁在我柜子里。"
+  },
+  {
+    "key": "recording_3",
+    "speaker": "xu",
+    "text": "留言板到现在还说，那晚是林宁自己把整段节目掐了。说得像她抢话筒，抢镜头。"
+  },
+  {
+    "key": "recording_4",
+    "speaker": "xu",
+    "text": "还有一小时机器就断电。我想在最后一期里，把这件事说清楚。"
+  },
+  {
+    "key": "recording_6",
+    "speaker": "xu",
+    "text": "从哪儿开始？你定。"
+  },
+  {
+    "key": "recording_ask_1",
+    "speaker": "xu",
+    "text": "……"
+  },
+  {
+    "key": "recording_ask_2",
+    "speaker": "xu",
+    "text": "你说得对。我一直在想怎么说，没想过她要不要听。"
+  },
+  {
+    "key": "recording_listen_2",
+    "speaker": "xu",
+    "text": "……每次听到这儿我都会停。这一段我没给任何人放过。"
+  },
+  {
+    "key": "recording_listen_3",
+    "speaker": "xu",
+    "text": "现在你也听见了。那我就当，有些话不用我一个人记住。"
+  },
+  {
+    "key": "recording_timeline_1",
+    "speaker": "xu",
+    "text": "时间对得上。二十一点五十二分，值班员手动断开了直播线。"
+  },
+  {
+    "key": "recording_timeline_2",
+    "speaker": "xu",
+    "text": "至少这一条是硬的。剩下的，得靠人开口。"
+  },
+  {
+    "key": "statement_2",
+    "speaker": "ning",
+    "text": "就按这两行念。原录音，请收回档案袋。"
+  },
+  {
+    "key": "studio_1",
+    "speaker": "xu",
+    "text": "还有十三分钟。能确认的都在这两行里了。"
+  },
+  {
+    "key": "studio_2",
+    "speaker": "ning",
+    "text": "我知道。我只想知道，剩下的空白谁来填。"
+  },
+  {
+    "key": "studio_3",
+    "speaker": "xu",
+    "text": "空白可以留白，不能留给留言板。"
+  },
+  {
+    "key": "studio_4",
+    "speaker": "ning",
+    "text": "那就把范围说清楚。哪些是事实，哪些是猜测，哪些是私事。"
+  },
+  {
+    "key": "studio_air_0",
+    "speaker": "ning",
+    "text": "……好。"
+  },
+  {
+    "key": "studio_air_2",
+    "speaker": "ning",
+    "text": "那今晚我留在这儿。我只想亲耳听见，你们怎么用我的声音。"
+  },
+  {
+    "key": "studio_air_3",
+    "speaker": "xu",
+    "text": "你确定要把原带推出去？"
+  },
+  {
+    "key": "studio_invite_0",
+    "speaker": "ning",
+    "text": "如果我讲到一半，停下来呢？"
+  },
+  {
+    "key": "studio_invite_2",
+    "speaker": "ning",
+    "text": "……好。"
+  },
+  {
+    "key": "studio_invite_3",
+    "speaker": "ning",
+    "text": "但不是今晚。"
+  },
+  {
+    "key": "studio_invite_4",
+    "speaker": "ning",
+    "text": "把你们核对过的两行给我。我来选哪些字可以念。"
+  },
+  {
+    "key": "studio_read_0",
+    "speaker": "ning",
+    "text": "两行够了。"
+  },
+  {
+    "key": "studio_read_1",
+    "speaker": "ning",
+    "text": "剩下的，等当事人自己愿意的时候再说。"
+  },
+  {
+    "key": "studio_read_2",
+    "speaker": "xu",
+    "text": "我去把稿子誊一遍。"
+  },
+  {
+    "key": "voice_1",
+    "speaker": "ning",
+    "text": "那一晚，是我关的话筒。"
+  },
+  {
+    "key": "voice_2",
+    "speaker": "ning",
+    "text": "有人需要安静几分钟，我就先让广播停了。之后的事，留给当事人自己说。"
+  }
+]
