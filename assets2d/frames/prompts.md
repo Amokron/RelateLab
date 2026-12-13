@@ -1,0 +1,28 @@
+# 片头镜头绘制记录
+
+使用内置 imagegen。参考图依次为许舟和林宁的 neutral 原画、录音室和走廊宽幅背景。每次先使用下列共同描述，再追加相应镜头描述。
+
+Repaint the supplied original 2D illustrations as one breathtaking cinematic story keyframe for an original Chinese visual novel, wide landscape 16:9. Reference 1 is Xu Zhou, young adult Chinese man with thin round glasses, swept dark hair, bottle-green work jacket ivory shirt. Reference 2 is Lin Ning, young adult Chinese woman with an asymmetrical chin-length black bob, muted burnt-orange knit, ivory pointed collar. Precisely preserve their recognizable faces, age and outfits when visible. Reference 3 and 4 are the same campus radio room and corridor. Keep their authentic hand-painted gouache graphic-novel illustration, sophisticated semi-realistic adult anatomy, dense delicate dry-brush transitions and fine texture. Moody midnight cyan blues, luminous amber practical lamps and intense shafts of reflected light, remarkable spatial depth, expressive eyes, elegant feature-animation composition, natural contrast. Edge-to-edge artwork, no text or graphics, no subtitles, no letterboxing, no split panels, no 3D or anime.
+
+## storm.png
+
+Opening establishing shot. Rainy blue hour at a Chinese university. Aerial angle, great depth. Close foreground dark branches at the upper left, wind-blown wet leaves at edges, distant city and storm clouds, puddles on the path reflecting golden light. Mid-frame a solitary mustard-amber lit corner studio window on the third floor of an old teaching building with a slender radio antenna and its tiny red beacon on the roof. Through the luminous central window a small silhouette at a hanging microphone, the campus radio station still awake. Rest of campus dark. Make the window near the optical center for a vertical crop, a powerful lonely point of light. Atmospheric and painterly.
+
+## xu.png
+
+A NEW narrative drawing of Xu Zhou alone. Intimate medium close shot in the old radio studio. Xu holding up a single large heavy metal reel of brown recording tape in BOTH hands, his head and shoulders centered, face in 3/4 view angled just a little toward screen right. His lips closed, determined yet worried, his eyes meet the unseen listener just off-camera. A gold stripe of window-light reflected in one lens, light tracing his dark hair and the weave of his green jacket. Reel in lower foreground partially visible, held against his chest at bottom center. Beautifully defocused illuminated meters and microphone arm, deep blue of the wet window behind. Frame his face in the central third of the screen with the TOP of his head 8% from top edge. A meticulously painted character portrait in mid-action.
+
+## ning.png
+
+A NEW narrative drawing of Lin Ning alone. Intimate close shot waist up beside the rain-soaked corridor windows, in the act of lifting the left earpiece of a pair of old large black professional wired headphones to one ear with one hand, gathering courage. Head almost frontal, subtle turn to camera left, guarded gaze toward unseen interviewer, lips closed for later animation. Her face and shoulders CENTERED and top of head 8% from top. Her free hand holds the cord. Luminous cool blue painted reflections in hair, warm corridor door light catching one cheek and rust knit. Far right in background wet window and her indistinct reflection, bokeh campus lamps. An emotional, restrained moment with beautiful natural hands and expressive eyes.
+
+## switch.png
+
+Extreme detail insert. The unique tense moment of interruption. Only a slender adult female hand in rust knit cuff enters from the upper right. One index fingertip suspended a hair ABOVE an illuminated RED square audio mute button in the very center on a worn analog radio console. Shallow depth of field. Gold VU meters, amber and green console switch highlights, a few worn metal slider caps and deep blue reflected rainy window light. Strong diagonal perspective, tactile wood, painted glints, small flecks of dust. The tip and square must be tack-sharp. No face, no readable writing. A dramatic suspense film insert.
+
+## duo.png
+
+Iconic wide two-shot across the old radio desk at night, near symmetrical composition. Xu Zhou on the LEFT and Lin Ning on the RIGHT, seated and facing one another in exact profile, eyes meeting, fragile hope mixed with tension, both mouths closed. Between them a suspended vintage microphone silhouetted in front of the brightest golden studio light. They lean toward the same central microphone with quiet expressions. Large faces, their noses near x=35% and x=65%. Table with original tape reel, an open yellowed radio logbook and a pair of black wired headphones in lower foreground. Rainy studio window beyond, warm-lit soft haze, saturated dark cyan shadows. Keep the two of them looking at each other, a single beautiful centered composition. No other person.
+## deck.png
+
+One beautifully detailed cinematic prop closeup in the illustrated radio studio. No people. Camera faces an antique reel-to-reel magnetic tape player EXACTLY FRONT-ON, square to the lens, beautiful perfect symmetry, absolutely no perspective tilt. A matched pair of circular weathered bronze metal reels, each with three very clear large dark triangular holes at 120 degrees, at midheight of frame. Show the two full circular outer perimeters clearly separated in the central 58 percent of the composition, for later animation. Narrow dark tape passes between the two spools, over the tape head, across tiny brass wheels. Small twin illuminated amber analog VU meters and tiny red tally light below the reels. Scratches, reflections, brushed aluminum and warm wood veneer. Gorgeous blue stormy bokeh on far left, warm practical light on far right. No text anywhere. Illustration in exactly the style of reference 3.

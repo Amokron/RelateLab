@@ -23,3 +23,7 @@ verification/voice.config.json
 *.key
 *.keystore
 .env.*
+
+# Reassembled locally by Hvigor from assets2d/film.
+/entry/src/main/resources/rawfile/opening.mp4
+/entry/src/main/resources/rawfile/opening_wide.mp4

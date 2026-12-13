@@ -1,0 +1,24 @@
+[
+  {
+    "file": "opening.mp4",
+    "bytes": 50106241,
+    "sha256": "b29dc63baa10bdb459adeb2f216cbee5bc6b0b8a490d6c49b1583ef9a70cd53f",
+    "parts": [
+      "opening.mp4.01.part",
+      "opening.mp4.02.part",
+      "opening.mp4.03.part",
+      "opening.mp4.04.part"
+    ]
+  },
+  {
+    "file": "opening_wide.mp4",
+    "bytes": 56034915,
+    "sha256": "3a290740fbcc222c9efb5863eef0b98e82eca2d08d49bdf06ff5f8d15f4bb312",
+    "parts": [
+      "opening_wide.mp4.01.part",
+      "opening_wide.mp4.02.part",
+      "opening_wide.mp4.03.part",
+      "opening_wide.mp4.04.part"
+    ]
+  }
+]
