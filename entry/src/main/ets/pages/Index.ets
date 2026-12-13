@@ -1,14 +1,17 @@
 import { common } from '@kit.AbilityKit';
 import { mediaquery, window } from '@kit.ArkUI';
+import { OpeningFilm } from '../components/OpeningFilm';
 import { StageActor } from '../components/StageActor';
 import { StageAtmosphere } from '../components/StageAtmosphere';
 import { StageCue } from '../components/StageCue';
 import { StageImage } from '../components/StageImage';
 import { PropPaper } from '../components/PropPaper';
 import { TapeDeck } from '../components/TapeDeck';
+import { SynopsisView } from '../components/SynopsisView';
 import { AudioDirector } from '../game/Audio';
-import type { ActorAction, ActorSprite, CharacterNotes, Expression } from '../game/Performance';
-import { actorPresent, notesFor, spriteFor } from '../game/Performance';
+import { FACTS } from '../game/Facts';
+import type { ActorAction, CharacterNotes, Expression } from '../game/Performance';
+import { actorPresent, notesFor } from '../game/Performance';
 import type { GameState, LogEntry } from '../game/Game';
 import {
   advance, canChoose, choose, currentLine, isLastLine, logFor, newGame, voiceKey
@@ -24,17 +27,27 @@ const ACCENT: string = '#E7B27C';
 const DIM: string = '#9FACA8';
 const BUBBLE: string = '#F215252B';
 const PANEL_DEEP: string = '#122026';
+const LIN_ACCENT: string = '#B6D2C7';
+const DIALOGUE_TAP_INTERVAL: number = 320;
+
+type Screen = 'home' | 'film' | 'synopsis' | 'briefing' | 'chapter';
+type SynopsisReturn = 'briefing' | 'home';
+type AdvanceSource = 'stage' | 'dialogue' | 'control';
 
 @Entry
 @Component
 struct Index {
   @State private progress: GameState = newGame();
-  @State private screen: string = 'home';
+  @State private screen: Screen = 'home';
+  @State private synopsisBackRequest: number = 0;
+  private synopsisReturn: SynopsisReturn = 'home';
+  private filmSeen: boolean = false;
   @State private ready: boolean = false;
   @State private hasSave: boolean = false;
   @State private busy: boolean = true;
   @State private notice: string = '';
   @State private revealed: number = 0;
+  @State private voicePlaying: boolean = false;
   @State private auto: boolean = false;
   @State private muted: boolean = false;
   @State private showLog: boolean = false;
@@ -43,7 +56,6 @@ struct Index {
   @State private ningExpr: Expression = 'neutral';
   @State private speaking: string = '';
   @State private focusActor: string = '';
-  @State private artFiles: string[] = [];
   @State private wideBackgrounds: boolean = false;
   @State private landscape: boolean = false;
   @State private foreground: boolean = true;
@@ -69,8 +81,11 @@ struct Index {
   @State private logItems: LogEntry[] = [];
   private slot?: SaveSlot;
   private audio?: AudioDirector;
+  private voiceStarted: boolean = false;
+  private voiceCompleted: boolean = false;
   private typeTimer: number = -1;
   private autoTimer: number = -1;
+  private lastDialogueTap: number = 0;
   private logScroll: Scroller = new Scroller();
 
   aboutToAppear(): void {
@@ -90,19 +105,13 @@ struct Index {
 
   onPageShow(): void {
     this.foreground = true;
-    if (this.screen === 'chapter' && this.audio !== undefined) {
-      this.audio.resumeAmbience();
-      this.resumeReading();
-    }
+    this.resumeReading();
   }
 
   onPageHide(): void {
     this.foreground = false;
     this.clearTimers();
-    if (this.audio !== undefined) {
-      this.audio.stopVoice();
-      this.audio.pauseAmbience();
-    }
+    this.audio?.stopVoice();
   }
 
   aboutToDisappear(): void {
@@ -110,9 +119,7 @@ struct Index {
     this.clearTimers();
     this.clearFocus();
     clearTimeout(this.introTimer);
-    if (this.audio !== undefined) {
-      this.audio.stopAll();
-    }
+    this.audio?.stopVoice();
   }
 
   private async boot(): Promise<void> {
@@ -126,6 +133,7 @@ struct Index {
     }
     if (this.slot !== undefined) {
       await this.restoreHomeState(this.slot);
+      this.filmSeen = await this.slot.hasSeenFilm();
     }
     this.ready = true;
     this.busy = false;
@@ -148,11 +156,6 @@ struct Index {
   }
 
   private async readArtFiles(context: common.UIAbilityContext): Promise<void> {
-    try {
-      this.artFiles = await context.resourceManager.getRawFileList('');
-    } catch (error) {
-      // Bundled neutral / guarded / relieved portraits remain the fallback.
-    }
     try {
       const files = await context.resourceManager.getRawFileList('bg_wide');
       this.wideBackgrounds = files.includes('studio.jpg') && files.includes('hall.jpg');
@@ -186,15 +189,41 @@ struct Index {
 
   private confirmNewGame(): void {
     if (!this.hasSave) {
-      this.begin();
+      this.openNewGame();
       return;
     }
     this.getUIContext().showAlertDialog({
       title: '重新开始？',
       message: '新的一轮会覆盖当前进度。已解锁的结局会保留。',
       primaryButton: { value: '取消', action: (): void => {} },
-      secondaryButton: { value: '重新开始', action: (): void => { this.begin(); } }
+      secondaryButton: { value: '重新开始', action: (): void => { this.openNewGame(); } }
     });
+  }
+
+  private openNewGame(): void {
+    if (this.filmSeen) {
+      this.screen = 'briefing';
+    } else {
+      this.openFilm('briefing');
+    }
+  }
+
+  private openFilm(returnTo: SynopsisReturn): void {
+    this.synopsisReturn = returnTo;
+    this.screen = 'film';
+  }
+
+  private openSynopsis(returnTo: SynopsisReturn): void {
+    this.synopsisReturn = returnTo;
+    this.screen = 'synopsis';
+  }
+
+  private finishSynopsis(): void {
+    if (!this.filmSeen && (this.screen === 'film' || this.synopsisReturn === 'briefing')) {
+      this.filmSeen = true;
+      this.slot?.markFilmSeen().catch((): void => {});
+    }
+    this.screen = this.synopsisReturn;
   }
 
   private enterChapter(): void {
@@ -210,9 +239,6 @@ struct Index {
     this.clearFocus();
     this.notice = '';
     this.syncLine();
-    if (this.audio !== undefined) {
-      this.audio.startAmbience();
-    }
   }
 
   private goHome(): void {
@@ -228,10 +254,7 @@ struct Index {
     this.asideActor = '';
     this.asideText = '';
     this.clearFocus();
-    if (this.audio !== undefined) {
-      this.audio.stopVoice();
-      this.audio.pauseAmbience();
-    }
+    this.audio?.stopVoice();
     this.refreshCollection();
   }
 
@@ -249,6 +272,11 @@ struct Index {
 
   private syncLine(): void {
     const line: Line = currentLine(this.progress);
+    this.revealed = 0;
+    this.clearTimers();
+    this.audio?.stopVoice();
+    this.voiceStarted = false;
+    this.voiceCompleted = false;
     this.xuAction = line.speaker === 'xu' ? line.action ?? 'steady' : 'steady';
     this.ningAction = line.speaker === 'ning' ? line.action ?? 'steady' : 'steady';
     this.evidenceIndex = -1;
@@ -260,19 +288,25 @@ struct Index {
     }
     this.speaking = line.speaker === 'narration' ? '' : line.speaker;
     this.focusOn(this.speaking);
-    this.revealed = 0;
     if (!this.introduce(line.speaker)) {
-      this.startReveal(line.text.length);
-    }
-    if (this.audio !== undefined) {
-      this.audio.playVoice(voiceKey(this.progress));
-      if (line.prop === 'thunder') {
-        this.audio.swellAmbience();
-      }
+      this.resumeReading();
     }
     if (isEnding(this.progress.node) && this.unlocked !== this.progress.node) {
       this.unlockEnding(this.progress.node);
     }
+  }
+
+  private playCurrentVoice(): void {
+    this.clearAutoTimer();
+    this.voiceStarted = true;
+    this.voiceCompleted = false;
+    const key = voiceKey(this.progress);
+    this.audio?.playVoice(key, (completed: boolean): void => {
+      this.voicePlaying = false;
+      this.voiceCompleted = completed;
+      this.scheduleAuto();
+    });
+    this.voicePlaying = this.audio?.isVoiceActive() === true;
   }
 
   private introduce(speaker: string): boolean {
@@ -309,13 +343,12 @@ struct Index {
   private startReveal(length: number): void {
     this.clearTypeTimer();
     this.typeTimer = setInterval((): void => {
-      if (this.revealed < length) {
-        this.revealed = this.revealed + 1;
-      } else {
+      this.revealed = Math.min(this.revealed + 1, length);
+      if (this.revealed === length) {
         this.clearTypeTimer();
         this.scheduleAuto();
       }
-    }, 28);
+    }, 19);
   }
 
   private clearTypeTimer(): void {
@@ -339,25 +372,27 @@ struct Index {
 
   private scheduleAuto(): void {
     this.clearAutoTimer();
-    if (!this.auto || this.showLog || this.showEnding || this.showSettings ||
-      this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 || this.introActor !== '' ||
-      this.tapeVisible ||
-      canChoose(this.progress) || this.awaitingEvidence()) {
+    const length = currentLine(this.progress).text.length;
+    if (!this.auto || this.screen !== 'chapter' || !this.stageActive() || this.voicePlaying ||
+      this.revealed < length || canChoose(this.progress) || this.awaitingEvidence()) {
       return;
     }
-    this.autoTimer = setTimeout((): void => { this.advanceAutomatically(); }, 1500);
+    const delay: number = this.voiceCompleted ? 340 : Math.max(650, length * 55);
+    this.autoTimer = setTimeout((): void => {
+      this.autoTimer = -1;
+      this.tapNext();
+    }, delay);
   }
 
-  private advanceAutomatically(): void {
-    this.autoTimer = -1;
-    if (this.audio !== undefined && this.audio.isVoiceActive()) {
-      this.autoTimer = setTimeout((): void => { this.advanceAutomatically(); }, 150);
-      return;
+  private tapDialogue(): void {
+    const now: number = Date.now();
+    if (now - this.lastDialogueTap >= DIALOGUE_TAP_INTERVAL) {
+      this.lastDialogueTap = now;
+      this.tapNext('dialogue');
     }
-    this.tapNext();
   }
 
-  private tapNext(): void {
+  private tapNext(source: AdvanceSource = 'control'): void {
     if (this.introActor !== '') {
       this.closeIntroduction();
       return;
@@ -374,13 +409,24 @@ struct Index {
       return;
     }
     const line: Line = currentLine(this.progress);
-    if (this.revealed < line.text.length) {
+    if (source !== 'dialogue' && this.revealed < line.text.length) {
       this.revealed = line.text.length;
       this.clearTypeTimer();
       this.scheduleAuto();
       return;
     }
-    if (canChoose(this.progress) || this.awaitingEvidence()) {
+    if (source === 'stage' && this.voicePlaying) {
+      return;
+    }
+    const choicePending: boolean = canChoose(this.progress);
+    if (choicePending || this.awaitingEvidence()) {
+      if (source === 'dialogue') {
+        this.revealed = line.text.length;
+        this.clearTypeTimer();
+      }
+      if (this.voicePlaying && (choicePending || source === 'dialogue')) {
+        this.audio?.stopVoice();
+      }
       return;
     }
     if (isEnding(this.progress.node) && isLastLine(this.progress)) {
@@ -557,10 +603,11 @@ struct Index {
   }
 
   private resumeReading(): void {
-    if (this.screen !== 'chapter' || this.showLog || this.showEnding ||
-      this.showSettings || this.roleActor !== '' || this.asideActor !== '' || this.evidenceIndex !== -1 ||
-      this.introActor !== '' || this.tapeVisible || (this.landscape && !this.wideBackgrounds)) {
+    if (this.screen !== 'chapter' || !this.stageActive() || (this.landscape && !this.wideBackgrounds)) {
       return;
+    }
+    if (!this.voiceStarted) {
+      this.playCurrentVoice();
     }
     const length = currentLine(this.progress).text.length;
     if (this.revealed < length && this.typeTimer === -1) {
@@ -571,11 +618,23 @@ struct Index {
   }
 
   private showChoices(): boolean {
-    return this.asideActor === '' && canChoose(this.progress) &&
+    return this.asideActor === '' && !this.voicePlaying && canChoose(this.progress) &&
       this.revealed >= currentLine(this.progress).text.length;
   }
 
   onBackPress(): boolean {
+    if (this.screen === 'film') {
+      this.screen = 'home';
+      return true;
+    }
+    if (this.screen === 'synopsis') {
+      this.synopsisBackRequest++;
+      return true;
+    }
+    if (this.screen === 'briefing') {
+      this.goHome();
+      return true;
+    }
     if (this.screen !== 'chapter') {
       return false;
     }
@@ -700,9 +759,16 @@ struct Index {
       this.roleActor === '' && this.introActor === '' && this.asideActor === '' && !this.tapeVisible;
   }
 
-  private actorSprite(actor: string): ActorSprite {
-    return actor === 'xu' ? spriteFor(actor, this.xuExpr, this.xuAction, this.artFiles) :
-      spriteFor(actor, this.ningExpr, this.ningAction, this.artFiles);
+  private dualStage(): boolean {
+    return actorPresent(this.progress.node, this.progress.line, 'xu') &&
+      actorPresent(this.progress.node, this.progress.line, 'ning');
+  }
+
+  private columnWidth(wide: boolean, actor: string): string {
+    if (wide || this.dualStage()) {
+      return wide ? '28%' : '50%';
+    }
+    return actorPresent(this.progress.node, this.progress.line, actor) ? '100%' : '0%';
   }
 
   @Builder
@@ -727,14 +793,15 @@ struct Index {
       Column()
         .width('100%').height('100%')
         .id('stage-advance')
-        .onClick((): void => { this.tapNext(); })
+        .onClick((): void => { this.tapNext('stage'); })
       Row() {
         Stack() {
           if (actorPresent(this.progress.node, this.progress.line, 'xu')) {
             StageActor({
+              wide: wide, dual: this.dualStage(),
               actor: 'xu',
               label: '许舟',
-              portrait: this.actorSprite('xu').asset, aligned: this.actorSprite('xu').fit === 'contain',
+              raised: !wide && (this.showChoices() || this.awaitingEvidence()),
               action: this.xuAction, active: this.stageActive(),
               expression: this.xuExpr,
               focused: this.focusActor === 'xu',
@@ -743,16 +810,17 @@ struct Index {
               onHold: () => this.openRole('xu')
             })
           }
-        }.width(wide ? '28%' : '50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        }.width(this.columnWidth(wide, 'xu')).height('100%').clip(true).hitTestBehavior(HitTestMode.None)
         if (wide) {
           Blank().width('44%').hitTestBehavior(HitTestMode.None)
         }
         Stack() {
           if (actorPresent(this.progress.node, this.progress.line, 'ning')) {
             StageActor({
+              wide: wide, dual: this.dualStage(),
               actor: 'ning',
               label: '林宁',
-              portrait: this.actorSprite('ning').asset, aligned: this.actorSprite('ning').fit === 'contain',
+              raised: !wide && (this.showChoices() || this.awaitingEvidence()),
               action: this.ningAction, active: this.stageActive(),
               expression: this.ningExpr,
               focused: this.focusActor === 'ning',
@@ -761,7 +829,7 @@ struct Index {
               onHold: () => this.openRole('ning')
             })
           }
-        }.width(wide ? '28%' : '50%').height('100%').clip(true).hitTestBehavior(HitTestMode.None)
+        }.width(this.columnWidth(wide, 'ning')).height('100%').clip(true).hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('82%').alignItems(VerticalAlign.Bottom)
       .hitTestBehavior(HitTestMode.None)
@@ -771,6 +839,22 @@ struct Index {
 
   private bubbleSpeaker(): string {
     return this.asideActor !== '' ? this.asideActor : this.speaking;
+  }
+
+  private dialogueHint(): string {
+    if (this.asideActor !== '') {
+      return '轻点返回对白';
+    }
+    if (this.showChoices()) {
+      return '选择一个行动';
+    }
+    if (this.awaitingEvidence() && this.revealed >= currentLine(this.progress).text.length) {
+      return this.progress.node === 'prologue' ? '先翻开交接册' : '先查看两份记录';
+    }
+    if (this.voicePlaying) {
+      return '点对白跳过语音';
+    }
+    return this.auto ? '自动播放中' : '点对白继续';
   }
 
   @Builder
@@ -789,7 +873,7 @@ struct Index {
         .hitTestBehavior(HitTestMode.None)
       }
 
-      Column() {
+      Row({ space: 10 }) {
         Scroll() {
           Text(this.asideActor === '' ? this.visibleText(currentLine(this.progress)) : this.asideText)
             .fontSize(this.bubbleSpeaker() === '' ? 16 : 17)
@@ -798,56 +882,61 @@ struct Index {
             .fontColor(this.bubbleSpeaker() === '' ? '#C9D2CE' : PAPER)
             .width('100%').textAlign(TextAlign.Start)
         }
-        .width('100%').constraintSize({ maxHeight: this.bubbleSpeaker() === '' ? 81 : (this.landscape ? 90 : 120) })
+        .layoutWeight(1).constraintSize({ maxHeight: this.bubbleSpeaker() === '' ? 81 : (this.landscape ? 90 : 120) })
         .scrollBar(BarState.Auto)
         .align(Alignment.TopStart)
+        if (!this.showChoices() && !this.awaitingEvidence()) {
+          Text('›').fontSize(23).fontColor(this.voicePlaying ? '#8D9D98' : ACCENT)
+            .hitTestBehavior(HitTestMode.None)
+        }
       }
       .width('100%').constraintSize({ maxHeight: 208 })
-      .padding({ top: 18, left: 22, right: 22, bottom: 16 })
+      .padding({ top: 18, left: 21, right: 17, bottom: 16 })
       .backgroundColor(BUBBLE)
-      .borderRadius(22)
-      .border({ width: { top: 1 }, color: '#33E7B27C' })
+      .border({ width: 1, color: this.bubbleSpeaker() === 'ning' ? '#6396B8AD' : '#59C79B73', radius: 18 })
+      .shadow({ radius: 14, color: '#50040C0E', offsetY: 5 })
       .margin({ top: 8 })
-      .onClick((): void => { this.tapNext(); })
+      .onClick((): void => { this.tapDialogue(); })
 
       if (this.bubbleSpeaker() !== '') {
         Row() {
           Text(this.speakerName(this.bubbleSpeaker()))
-            .fontSize(13).fontWeight(FontWeight.Medium).fontColor('#261B14')
-            .padding({ top: 4, bottom: 4, left: 10, right: 10 })
-            .backgroundColor(ACCENT).borderRadius(13)
+            .fontSize(12).fontWeight(FontWeight.Medium).fontColor('#182021')
+            .padding({ top: 5, bottom: 5, left: 13, right: 13 })
+            .backgroundColor(this.bubbleSpeaker() === 'ning' ? LIN_ACCENT : ACCENT).borderRadius(10)
         }
         .width('100%')
         .justifyContent(this.bubbleSpeaker() === 'ning' ? FlexAlign.End : FlexAlign.Start)
-        .padding({ left: 69, right: 69 }).margin({ top: -14 })
+        .padding({ left: 69, right: 69 }).margin({ top: this.showChoices() && !this.landscape ? -4 : -14 })
         .hitTestBehavior(HitTestMode.None)
       }
     }
     .width('100%')
     .id('dialogue-bubble')
     .hitTestBehavior(HitTestMode.None)
-    .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 12 }))
-      .animation({ duration: 200, curve: Curve.EaseOut }))
   }
 
   @Builder
   private ActionCards() {
-    Column({ space: 5 }) {
-      Text('你的决定').fontSize(12).fontColor(ACCENT).width('100%').padding({ left: 3 })
+    Column({ space: 6 }) {
+      Text('你的决定').fontSize(12).fontWeight(FontWeight.Medium).fontColor(ACCENT)
+        .width('100%').letterSpacing(1).padding({ left: 4 })
       ForEach(sceneFor(this.progress.node).choices, (choice: Choice, index: number) => {
         Row({ space: 10 }) {
-          Column().width(3).height(24).borderRadius(2).backgroundColor(ACCENT)
-          Column({ space: 2 }) {
-            Text(choice.label).fontSize(15).fontWeight(FontWeight.Medium).fontColor(PAPER).width('100%')
-            Text(choice.hint).fontSize(11).fontColor('#B8C4BF').width('100%')
+          Column().width(3).height(22).borderRadius(2).backgroundColor('#CA9F77')
+          Column({ space: this.landscape ? 2 : 3 }) {
+            Text(choice.label).fontSize(this.landscape ? 14 : 15)
+              .fontWeight(FontWeight.Medium).fontColor(PAPER).width('100%')
+            Text(choice.hint).fontSize(11).lineHeight(this.landscape ? 14 : 16).fontColor('#C3D0C9').width('100%')
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-          Text('›').fontSize(18).fontColor(ACCENT)
+          Text('›').width(25).height(25).textAlign(TextAlign.Center)
+            .fontSize(18).fontColor(ACCENT).backgroundColor('#273D43').borderRadius(8)
         }
-        .width('100%').constraintSize({ minHeight: 45 })
-        .padding({ left: 12, right: 11, top: 5, bottom: 5 })
-        .backgroundColor('#F2203339')
-        .borderRadius(12)
-        .border({ width: 1, color: '#43817B6D' })
+        .width('100%').constraintSize({ minHeight: this.landscape ? 44 : 47 })
+        .padding({ left: 12, right: 10, top: 5, bottom: 5 })
+        .linearGradient({ direction: GradientDirection.Right, colors: [['#FC25383D', 0], ['#F2182A30', 1]] })
+        .border({ width: 1, color: '#5F777D70', radius: 13 })
+        .stateStyles({ pressed: { .opacity(0.76) } })
         .id('choice-' + choice.id)
         .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: 10 }))
           .animation({ duration: 180, delay: index * 40, curve: Curve.EaseOut }))
@@ -863,9 +952,10 @@ struct Index {
     Column({ space: 6 }) {
       ForEach(this.openableDocs(), (evidence: Evidence, index: number) => {
         Button(evidence.label + (this.readEvidence.includes(evidence.id) ? '  ✓' : ''), { type: ButtonType.Normal })
-          .width('100%').height(46).borderRadius(12)
-          .fontSize(15).fontColor(PAPER).backgroundColor('#F2203339')
-          .border({ width: 1, color: '#43817B6D' })
+          .width('100%').height(46)
+          .fontSize(15).fontColor(this.readEvidence.includes(evidence.id) ? LIN_ACCENT : PAPER)
+          .backgroundColor('#F022363C')
+          .border({ width: 1, color: '#66798774', radius: 12 })
           .id('evidence-' + evidence.id)
           .onClick((): void => { this.openEvidence(index); })
       }, (evidence: Evidence) => evidence.id)
@@ -906,24 +996,43 @@ struct Index {
   }
 
   @Builder
+  private DialogueTool(label: string, id: string, action: () => void) {
+    Button(label, { type: ButtonType.Normal })
+      .constraintSize({ minWidth: 44 }).height(44).padding({ left: 7, right: 7 })
+      .fontSize(12).fontColor('#E5C09A').backgroundColor('#182B30').borderRadius(10)
+      .id(id).onClick(action)
+  }
+
+  @Builder
   private DialogueControls() {
-    Row({ space: 10 }) {
-      Text(this.asideActor !== '' ? '轻点返回对白' :
-        (this.showChoices() ? '选择一个行动' : (this.awaitingEvidence() ?
-          (this.progress.node === 'prologue' ? '先翻开交接册' : '先查看两份记录') :
-          (this.auto ? '自动播放中' : '轻点继续'))))
-        .fontSize(11).fontColor('#BFCAC4')
+    Row({ space: 6 }) {
+      Text(this.dialogueHint())
+        .fontSize(12).fontColor('#BFCAC4').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         .height('100%').id('dialogue-next')
         .onClick((): void => { this.tapNext(); })
       Blank()
-      Text('记录').fontSize(11).fontColor(ACCENT).height('100%')
-        .padding({ left: 6, right: 6 }).onClick((): void => { this.openLog(); })
-      Text('·').fontSize(11).fontColor(DIM).hitTestBehavior(HitTestMode.None)
-      Text('设置').fontSize(11).fontColor(ACCENT).height('100%')
-        .padding({ left: 6, right: 6 }).onClick((): void => { this.openSettings(); })
+      if (!this.muted && this.asideActor === '' && this.introActor === '') {
+        this.DialogueTool('重听', 'replay-voice', (): void => { this.playCurrentVoice(); })
+      }
+      this.DialogueTool('记录', 'open-dialogue-log', (): void => { this.openLog(); })
+      this.DialogueTool('设置', 'open-playback-settings', (): void => { this.openSettings(); })
     }
-    .width('100%').height(48).padding({ left: 4, right: 4 })
-    .backgroundColor(INK)
+    .width('100%').height(50).padding({ left: 7, right: 4 })
+    .backgroundColor('#D90D191E').borderRadius(12).margin({ top: 3 })
+  }
+
+  @Builder
+  private DialogueArea() {
+    Column() {
+      if (this.asideActor === '' && this.openableDocs().length > 0 &&
+        this.revealed >= currentLine(this.progress).text.length) {
+        this.EvidenceCards()
+      }
+      ForEach([this.asideActor !== '' ? 'aside-' + this.asideActor : voiceKey(this.progress)], () => {
+        this.Bubble()
+      }, (key: string) => key)
+      this.DialogueControls()
+    }.width('100%').hitTestBehavior(HitTestMode.None)
   }
 
   @Builder
@@ -942,30 +1051,30 @@ struct Index {
           }, (prop: string) => prop)
         }
         Blank().hitTestBehavior(HitTestMode.None)
-        if (this.landscape && this.showChoices()) {
-          Row() {
-            Column() { this.ActionCards() }.width('30%').padding({ right: 12 })
-          }.width('100%').justifyContent(FlexAlign.End).hitTestBehavior(HitTestMode.None)
-        }
         if (this.notice.length > 0) {
           Text(this.notice).fontSize(12).fontColor(ACCENT)
             .padding({ left: 16, right: 16, bottom: 6 })
         }
-        Column() {
-          if (this.showChoices() && !this.landscape) {
-            this.ActionCards()
+        if (this.landscape && this.showChoices()) {
+          Row({ space: 14 }) {
+            Column() { this.DialogueArea() }.layoutWeight(1).hitTestBehavior(HitTestMode.None)
+            Scroll() {
+              this.ActionCards()
+            }.width('39%').constraintSize({ maxWidth: 360, maxHeight: 230 }).scrollBar(BarState.Auto)
+              .id('wide-choices')
           }
-          if (this.asideActor === '' && this.openableDocs().length > 0 &&
-            this.revealed >= currentLine(this.progress).text.length) {
-            this.EvidenceCards()
+          .alignItems(VerticalAlign.Bottom).width('100%').padding({ left: '5%', right: '5%', bottom: 4 })
+          .hitTestBehavior(HitTestMode.None)
+        } else {
+          Column() {
+            if (this.showChoices()) {
+              this.ActionCards()
+            }
+            this.DialogueArea()
           }
-          ForEach([this.asideActor !== '' ? 'aside-' + this.asideActor : voiceKey(this.progress)], () => {
-            this.Bubble()
-          }, (key: string) => key)
-          this.DialogueControls()
+          .width('100%').padding({ left: this.landscape ? '6%' : 16, right: this.landscape ? '6%' : 16 })
+          .hitTestBehavior(HitTestMode.None)
         }
-        .width('100%').padding({ left: this.landscape ? '6%' : 16, right: this.landscape ? '6%' : 16 })
-        .hitTestBehavior(HitTestMode.None)
       }
       .width('100%').height('100%').hitTestBehavior(HitTestMode.None)
 
@@ -995,8 +1104,9 @@ struct Index {
   @Builder
   private SheetButton(label: string, action: () => void) {
     Button(label, { type: ButtonType.Normal })
-      .width('100%').height(43).borderRadius(9)
-      .fontSize(14).fontColor(PAPER).backgroundColor('#284047')
+      .width('100%').height(44)
+      .fontSize(14).fontColor(PAPER).backgroundColor('#22383E')
+      .border({ width: 1, color: '#52758277', radius: 12 })
       .onClick(action)
   }
 
@@ -1037,7 +1147,7 @@ struct Index {
               this.audio.setMuted(this.muted);
             }
           })
-          this.SheetButton(this.landscape ? '返回竖屏' : '预览横屏', (): void => {
+          this.SheetButton(this.landscape ? '返回竖屏' : '切换横屏', (): void => {
             this.adjustOrientation(!this.landscape);
           })
         } else {
@@ -1139,23 +1249,27 @@ struct Index {
   private HomeTitle() {
     Column({ space: 0 }) {
       Text('RELATELAB').fontSize(11).fontColor(ACCENT).letterSpacing(5)
-      Text('停播前一小时').fontSize(40).fontWeight(FontWeight.Bold).fontColor(PAPER)
-        .margin({ top: 12 })
-      Column().width(34).height(1).backgroundColor('#88E7B27C').margin({ top: 18, bottom: 18 })
-      Text('最后一次直播还没开始。一盘旧录音，让你重新决定今晚该留下些什么。')
-        .fontSize(14).lineHeight(24).fontColor(DIM)
-        .textAlign(TextAlign.Center)
+      Text('停播前一小时').fontSize(this.landscape ? 34 : 38).fontWeight(FontWeight.Bold).fontColor(PAPER)
+        .margin({ top: 9 }).textAlign(this.landscape ? TextAlign.Start : TextAlign.Center)
+      Column().width(34).height(1).backgroundColor('#88E7B27C').margin({ top: 15, bottom: 13 })
+      Text('六年前，有一段声音没能播出去。\n今晚，你来决定最后一期节目里会留下什么。')
+        .fontSize(14).lineHeight(23).fontColor('#D5DAD2')
+        .textAlign(this.landscape ? TextAlign.Start : TextAlign.Center)
     }
-    .width('100%').margin({ bottom: 13 })
+    .width('100%').margin({ bottom: 12 })
+    .alignItems(this.landscape ? HorizontalAlign.Start : HorizontalAlign.Center)
   }
 
   @Builder
   private Home() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Image($rawfile('studio.jpg')).width('100%').height('100%').objectFit(ImageFit.Cover)
+    Stack({ alignContent: this.landscape ? Alignment.Start : Alignment.Bottom }) {
+      Image($rawfile(this.landscape ? 'bg_wide/studio.jpg' : 'studio.jpg'))
+        .width('100%').height('100%').objectFit(ImageFit.Cover)
       Column()
         .width('100%').height('100%')
-        .linearGradient({ direction: GradientDirection.Bottom, colors: [
+        .linearGradient(this.landscape ? { direction: GradientDirection.Right, colors: [
+          ['#FF0D191E', 0], ['#D40D191E', 0.43], ['#22101D22', 0.92]
+        ] } : { direction: GradientDirection.Bottom, colors: [
           ['#22101D22', 0], ['#990D191E', 0.40], ['#FF0D191E', 0.86]
         ] })
       Column({ space: 10 }) {
@@ -1167,8 +1281,8 @@ struct Index {
             .onClick((): void => { this.enterChapter(); })
           Button('从头开始', { type: ButtonType.Normal })
             .width('100%').height(50).borderRadius(15)
-            .fontSize(15).fontColor(PAPER).backgroundColor('#331A2B31')
-            .border({ width: 1, color: '#4A5B60' })
+            .fontSize(15).fontColor(PAPER).backgroundColor('#AA1B2D33')
+            .border({ width: 1, color: '#64766F', radius: 15 })
             .onClick((): void => { this.confirmNewGame(); })
         } else {
           Button('进入广播站', { type: ButtonType.Normal })
@@ -1177,23 +1291,89 @@ struct Index {
             .enabled(this.ready && !this.busy)
             .onClick((): void => { this.confirmNewGame(); })
         }
-        Row({ space: 6 }) {
-          Text('结局收集').fontSize(11).fontColor(DIM).letterSpacing(1)
-          Text(this.endings.length + ' / 3').fontSize(11).fontColor(ACCENT)
-        }.margin({ top: 6 })
+        Row({ space: 7 }) {
+          Text('结局 ' + this.endings.length + ' / 3').fontSize(12).fontColor(DIM)
+          Blank()
+          Button('看片头', { type: ButtonType.Normal })
+            .height(44).padding({ left: 5, right: 5 }).fontSize(12).fontColor(ACCENT).backgroundColor('#00000000')
+            .enabled(this.ready && !this.busy).id('open-opening')
+            .onClick((): void => { this.openFilm('home'); })
+          Button('故事梗概', { type: ButtonType.Normal })
+            .padding({ left: 5, right: 5 })
+            .height(44).fontSize(12).fontColor(ACCENT).backgroundColor('#00000000')
+            .enabled(this.ready && !this.busy).id('open-synopsis')
+            .onClick((): void => { this.openSynopsis('home'); })
+          if (this.wideBackgrounds) {
+            Button(this.landscape ? '切换竖屏' : '切换横屏', { type: ButtonType.Normal })
+              .height(38).padding({ left: 8, right: 8 }).fontSize(12).fontColor(ACCENT).backgroundColor('#28000000')
+              .onClick((): void => { this.adjustOrientation(!this.landscape); })
+          }
+        }.width('100%')
         if (this.notice.length > 0) {
           Text(this.notice).fontSize(12).fontColor(ACCENT).textAlign(TextAlign.Center)
         }
       }
-      .width('100%').constraintSize({ maxWidth: 460 })
-      .padding({ left: 24, right: 24, bottom: 30 })
+      .width(this.landscape ? '53%' : '100%').constraintSize({ maxWidth: 460 })
+      .padding({ left: this.landscape ? 34 : 24, right: 24, bottom: this.landscape ? 0 : 24 })
     }
     .width('100%').height('100%').backgroundColor(INK)
   }
 
+  @Builder
+  private OpeningBriefing() {
+    Stack({ alignContent: Alignment.Center }) {
+      Image($rawfile(this.landscape ? 'bg_wide/hall.jpg' : 'hall.jpg'))
+        .width('100%').height('100%').objectFit(ImageFit.Cover)
+      Column().width('100%').height('100%').backgroundColor('#77091519')
+      Scroll() {
+        Column({ space: 12 }) {
+          Row({ space: 8 }) {
+            Circle().width(7).height(7).fill('#D88868')
+            Text('校园广播站 · 交接便笺').fontSize(12).fontColor(ACCENT)
+            Blank()
+            Text(FACTS.powerCut + ' 断电').fontSize(12).fontColor(PAPER)
+          }.width('100%')
+          Text('事故原因　＿＿＿＿').fontSize(25).fontWeight(FontWeight.Bold).fontColor(PAPER)
+            .width('100%').id('opening-hook')
+          Text('你是今晚负责交接的实习值班员。六年前的直播突然断线，这一栏空到了今天。许舟带来一卷当晚的原带，林宁也回来了。')
+            .fontSize(15).lineHeight(23).fontColor('#D4DCD6').width('100%')
+          Text('断电前，听录音、核对记录、问当事人。最后一期该播什么，由你落笔。')
+            .fontSize(15).lineHeight(23).fontColor(PAPER).width('100%')
+            .padding({ top: 9 }).border({ width: { top: 1 }, color: '#557B8172' })
+          Row({ space: 10 }) {
+            Button('返回首页', { type: ButtonType.Normal })
+              .height(44).fontSize(13).fontColor(PAPER).backgroundColor('#263C43').borderRadius(10)
+              .onClick((): void => { this.goHome(); })
+            Button('接过钥匙', { type: ButtonType.Normal }).layoutWeight(1)
+              .height(44).fontSize(15).fontColor('#241A12').backgroundColor(ACCENT).borderRadius(10)
+              .id('accept-briefing').onClick((): void => { this.begin(); })
+          }.width('100%')
+        }
+        .width('100%').padding(this.landscape ? 18 : 22)
+        .backgroundColor('#F014252B').borderRadius(17).border({ width: 1, color: '#657E7867' })
+      }
+      .width(this.landscape ? '74%' : '90%').constraintSize({ maxWidth: 580, maxHeight: '92%' })
+      .scrollBar(BarState.Auto).id('opening-briefing')
+    }
+    .width('100%').height('100%')
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
-      if (this.landscape && !this.wideBackgrounds) {
+      if (this.screen === 'film') {
+        OpeningFilm({
+          landscape: this.landscape, foreground: this.foreground, muted: this.muted,
+          onComplete: () => { this.finishSynopsis(); },
+          onFailure: () => { this.openSynopsis(this.synopsisReturn); }
+        })
+      } else if (this.screen === 'synopsis') {
+        SynopsisView({
+          landscape: this.landscape, foreground: this.foreground, muted: this.muted,
+          backRequest: this.synopsisBackRequest,
+          onFinish: () => this.finishSynopsis(), onSkip: () => this.finishSynopsis(),
+          onCancel: () => { this.screen = this.synopsisReturn; }
+        })
+      } else if (this.landscape && !this.wideBackgrounds) {
         Column({ space: 18 }) {
           Text('横屏素材准备中，请竖屏游玩')
             .textAlign(TextAlign.Center).fontColor(PAPER).fontSize(18).id('landscape-assets-needed')
@@ -1203,6 +1383,8 @@ struct Index {
         }.width('100%').height('100%').justifyContent(FlexAlign.Center)
       } else if (this.screen === 'chapter') {
         this.Chapter()
+      } else if (this.screen === 'briefing') {
+        this.OpeningBriefing()
       } else {
         this.Home()
       }

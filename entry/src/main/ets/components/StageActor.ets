@@ -1,14 +1,14 @@
 import type { ActorAction, Expression } from '../game/Performance';
-import { emotionSymbol, fallbackMotion } from '../game/Performance';
+import { emotionSymbol, portraitFor } from '../game/Performance';
 import { PortraitLayers } from './PortraitLayers';
-import { StageImage } from './StageImage';
 
 @Component
 export struct StageActor {
   @Prop actor: string = '';
   @Prop label: string = '';
-  @Prop portrait: string = '';
-  @Prop aligned: boolean = false;
+  @Prop wide: boolean = false;
+  @Prop dual: boolean = false;
+  @Prop raised: boolean = false;
   @Prop @Watch('onCoverChange') active: boolean = true;
   @Prop @Watch('changeAction') action: ActorAction = 'steady';
   @Prop @Watch('expressionChanged') expression: Expression = 'neutral';
@@ -17,7 +17,8 @@ export struct StageActor {
   onTap: () => boolean = (): boolean => false;
   onHold: () => void = (): void => {};
 
-  @State private breath: number = 1;
+  @State private lift: number = 0;
+  @State private symbolY: number = 4;
   @State private attention: number = 1;
   @State private symbol: string = '';
   @State private symbolScale: number = 0.6;
@@ -41,6 +42,10 @@ export struct StageActor {
   private onCoverChange(): void {
     if (!this.active) {
       clearTimeout(this.motionTimer);
+      clearTimeout(this.attentionTimer);
+      clearTimeout(this.symbolTimer);
+      this.symbolOpacity = 0;
+      this.attention = 1;
       this.motion = 'steady';
     }
   }
@@ -53,13 +58,17 @@ export struct StageActor {
 
   private changeAction(): void {
     clearTimeout(this.motionTimer);
-    const action = fallbackMotion(this.action);
+    const action = this.action;
     if (!this.active || action === 'steady') {
       this.animateMotion('steady', 400);
       return;
     }
-    this.animateMotion(action, action === 'lean' ? 240 : (action === 'recoil' ? 160 : 300));
-    this.motionTimer = setTimeout((): void => { this.animateMotion('steady', 400); }, 600);
+    const quick = action === 'recoil' || action === 'pressKey';
+    const reach = action === 'handOver' || action === 'turnAway';
+    this.animateMotion(action, quick ? 145 : (reach ? 345 : 245));
+    this.motionTimer = setTimeout((): void => {
+      this.animateMotion('steady', action === 'pressKey' ? 235 : 440);
+    }, quick ? 275 : (reach ? 780 : 490));
   }
 
   private expressionChanged(): void {
@@ -101,47 +110,57 @@ export struct StageActor {
     return this.focused ? 2 * inward : (this.listening ? -2 * inward : 0);
   }
 
+  private framing(): number {
+    return this.wide ? 1 : (this.dual ? 1.36 : 0.91);
+  }
+
   private motionX(): number {
     const inward = this.actor === 'xu' ? 1 : -1;
-    return this.motion === 'lean' ? 10 * inward : (this.motion === 'recoil' ? -8 * inward : 0);
+    switch (this.motion) {
+      case 'handOver': return 6 * inward;
+      case 'pressKey': return 2 * inward;
+      case 'lean': return 5 * inward;
+      case 'recoil': return -6 * inward;
+      case 'withdraw': return -4 * inward;
+      case 'turnAway': return -3 * inward;
+      default: return 0;
+    }
+  }
+
+  private motionY(): number {
+    if (this.motion === 'pressKey') {
+      return 5;
+    }
+    if (this.motion === 'recoil') {
+      return -3;
+    }
+    return this.motion === 'handOver' || this.motion === 'withdraw' ? 2 : 0;
   }
 
   private motionAngle(): number {
     const inward = this.actor === 'xu' ? 1 : -1;
-    return this.motion === 'lean' ? 1.2 * inward : (this.motion === 'turnAway' ? -2 * inward : 0);
+    if (this.motion === 'turnAway' || this.motion === 'withdraw') {
+      return -1.35 * inward;
+    }
+    return this.motion === 'lean' || this.motion === 'handOver' ? 1.45 * inward : 0;
   }
 
   build() {
     Stack({ alignContent: Alignment.Top }) {
       Stack({ alignContent: Alignment.Bottom }) {
-        Stack() {
-          Stack({ alignContent: Alignment.Bottom }) {
-            if (this.aligned) {
-              PortraitLayers({
-                source: this.portrait, listening: this.listening, active: this.active,
-                identity: 'portrait-' + this.actor
-              })
-            } else {
-              StageImage({
-                source: this.portrait, listening: this.listening, active: this.active,
-                fadeOutMs: 48, fadeInMs: 72, testId: 'portrait-' + this.actor
-              })
-            }
-          }
-          .width('100%').height('100%')
-          .scale({ x: 1, y: this.breath, centerY: '100%' })
-          .animation({ duration: 3600, iterations: -1, playMode: PlayMode.Alternate, curve: Curve.EaseInOut })
-          .onAppear((): void => { this.breath = 1.01; })
-        }
+        PortraitLayers({
+          source: portraitFor(this.actor, this.expression), cropped: this.dual && !this.wide,
+          listening: this.listening, active: this.active, actor: this.actor, identity: 'portrait-' + this.actor
+        })
         .width('100%').height('100%')
-        .scale({ x: this.attention * (this.motion === 'recoil' ? 0.99 : 1),
-          y: this.attention * (this.motion === 'recoil' ? 0.99 : 1), centerY: '70%' })
-        .rotate({ angle: this.motionAngle(), centerY: '70%' })
-        .translate({ x: this.motionX() })
+        .scale({ x: this.framing() * this.attention * (this.motion === 'recoil' ? 0.99 : 1),
+          y: this.framing() * this.attention * (this.motion === 'recoil' ? 0.99 : 1), centerY: '50%' })
+        .rotate({ angle: this.motionAngle(), centerY: '74%' })
+        .translate({ x: this.motionX(), y: this.motionY() })
         .opacity(this.motion === 'turnAway' ? 0.9 : 1)
       }
       .width('100%').height('100%')
-      .translate({ x: this.horizontalNudge() })
+      .translate({ x: this.horizontalNudge(), y: this.raised ? -this.lift : 0 })
       .animation({ duration: 260, curve: Curve.EaseInOut })
       .hitTestBehavior(HitTestMode.None)
 
@@ -151,13 +170,13 @@ export struct StageActor {
         .backgroundColor('#E7B27C').borderRadius(14)
         .scale({ x: this.symbolScale, y: this.symbolScale })
         .opacity(this.symbolOpacity)
-        .translate({ x: this.actor === 'xu' ? 28 : -28, y: 4 })
+        .translate({ x: (this.actor === 'xu' ? 1 : -1) * (this.wide ? 36 : (this.dual ? 50 : 68)), y: this.symbolY - (this.raised ? this.lift : 0) })
         .hitTestBehavior(HitTestMode.None)
 
       // Separate the hit target from the full-height bitmap, leaving an area above it to advance.
       Column()
-        .width('100%').height('78%')
-        .position({ x: 0, y: '22%' })
+        .width(this.wide || this.dual ? '100%' : '75%').height(this.wide ? '78%' : '70%')
+        .position({ x: this.wide || this.dual ? 0 : '12.5%', y: this.wide ? '22%' : (this.raised ? '4%' : '16%') })
         .accessibilityText(this.label)
         .id('actor-' + this.actor)
         .hitTestBehavior(HitTestMode.Block)
@@ -167,8 +186,16 @@ export struct StageActor {
         ))
     }
     .width('100%').height('100%').clip(true)
+    .onAreaChange((_old: Area, area: Area): void => {
+      const w = Number(area.width);
+      const h = Number(area.height);
+      const top = Math.max(0, (h - Math.min(w, h) * this.framing()) / 2);
+      this.lift = Math.min(top * 0.84, h * 0.175);
+      this.symbolY = Math.max(4, top - 14);
+    })
     .zIndex(this.focused ? 2 : 1)
-    .transition(TransitionEffect.OPACITY.animation({ duration: 260, curve: Curve.EaseInOut }))
+    .transition(TransitionEffect.asymmetric(TransitionEffect.OPACITY.animation({ duration: 230, curve: Curve.EaseOut }),
+      TransitionEffect.IDENTITY))
     .hitTestBehavior(HitTestMode.None)
   }
 }

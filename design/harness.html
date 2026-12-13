@@ -11,7 +11,7 @@
   p { color:#b9c8c5; max-width:66ch }
   .stage { position:relative; overflow:hidden; border:1px solid #63716e; background:#15252b }
   .portrait { aspect-ratio:1080 / 2340; background:center / cover url('../entry/src/main/resources/rawfile/studio.jpg') }
-  .wide { aspect-ratio:2340 / 1080 }
+  .wide { aspect-ratio:2340 / 1080; background:center / cover url('../entry/src/main/resources/rawfile/bg_wide/studio.jpg') }
   .safe { position:absolute; inset:5% 0; border-block:1px dashed #e7b27c80; pointer-events:none }
   .row { position:absolute; inset:16% 0 12%; display:flex }
   .slot { box-sizing:border-box; display:grid; align-items:start; justify-items:center; padding:.5rem;
@@ -21,13 +21,13 @@
   .bubble,.choices,.header { position:absolute; padding:.45rem .6rem; background:#0d191eec; border-radius:.55rem }
   .header { top:5%; left:6% }
   .bubble { inset:auto 16px 5%; border-top:1px solid #e7b27c; }
-  .wide .bubble { inset:auto 6% 5%; }
+  .wide .bubble { inset:auto 39% 5% 5%; }
   .choices { right:16px; bottom:18%; display:grid; gap:.24rem; border-left:3px solid #e7b27c; }
-  .wide .choices { right:3%; bottom:24%; width:24%; }
+  .wide .choices { right:5%; bottom:5%; width:31%; }
   @media(max-width:720px) { main { grid-template-columns:1fr } .portrait { width:min(100%,260px) } }
 </style>
 <h1>《停播前一小时》布局评审</h1>
-<p>虚线为安全区和角色列界线。横屏示意使用布局线框，实际画面需两张专用宽图。角色、选项与对白共用同一游戏进度。</p>
+<p>虚线标出安全区及角色站位。横屏出现选择时，当前对白留在左下，行动卡排在右下。</p>
 <main>
   <section>
     <h2>竖屏 1080 × 2340</h2>
@@ -44,7 +44,7 @@
       <div class="safe"></div><div class="header">第三幕 · 录音间</div>
       <div class="row"><div class="slot">许舟 · 28%</div><div class="slot middle">中景与道具 · 44%</div><div class="slot">林宁 · 28%</div></div>
       <div class="choices">只播核对过的两行<br>请林宁自己说</div>
-      <div class="bubble">底部通栏 · 两侧各留 6% · 最多三行</div>
+      <div class="bubble">两处时间都要读清楚。</div>
     </div>
   </section>
 </main>

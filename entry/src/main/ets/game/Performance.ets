@@ -4,63 +4,23 @@ export type Expression =
 export type ActorAction =
   'steady' | 'lean' | 'recoil' | 'turnAway' | 'handOver' | 'pressKey' | 'withdraw';
 
-export interface SpriteCanvas {
-  width: number;
-  height: number;
-}
-
-export interface ActorSprite {
-  asset: string;
-  canvas: SpriteCanvas;
-  anchor: 'bust' | 'waist' | 'knee';
-  fit: 'cover' | 'contain';
-}
-
-export function spriteFor(speaker: string, expression: Expression, action: ActorAction, available: string[]): ActorSprite {
-  const pose = action === 'steady' || action === 'lean' ? (expression === 'downcast' ? 'bow' : 'front') :
-    (action === 'withdraw' ? 'recoil' : action);
-  const guarded = expression === 'guarded' || expression === 'hurt' || expression === 'downcast';
-  const variant = guarded ? 'guarded' : 'neutral';
-  const exact = speaker + '_knee_' + pose + '_' + variant + '.png';
-  const front = speaker + '_knee_front_' + variant + '.png';
-  if (available.includes(exact) || available.includes(front)) {
-    return { asset: available.includes(exact) ? exact : front, canvas: { width: 1080, height: 1620 },
-      anchor: 'knee', fit: 'contain' };
-  }
-  return { asset: expressionAsset(speaker, expression, available), canvas: { width: 480, height: 480 },
-    anchor: 'bust', fit: 'cover' };
-}
-
-export function fallbackMotion(action: ActorAction): ActorAction {
-  return action === 'handOver' || action === 'pressKey' || action === 'withdraw' ? 'lean' : action;
-}
-
 export interface CharacterNotes {
   goal: string;
   boundary: string;
   reconsider: string;
 }
 
-export function expressionAsset(speaker: string, expression: Expression, available: string[]): string {
-  const requested = speaker + '_' + expression + '.png';
-  if (available.includes(requested)) {
-    return requested;
-  }
-  let fallback: string = expression;
+// Select one complete original drawing per emotion. Speech never changes the image.
+export function portraitFor(actor: string, expression: Expression): string {
   switch (expression) {
-    case 'surprised':
-    case 'hurt':
-    case 'downcast':
-      fallback = 'guarded';
-      break;
-    case 'thinking':
-      fallback = 'neutral';
-      break;
     case 'warm':
-      fallback = 'relieved';
-      break;
+    case 'relieved': return actor + '_relieved.png';
+    case 'hurt':
+    case 'surprised':
+    case 'downcast':
+    case 'guarded': return actor + '_guarded.png';
+    default: return actor + '_neutral.png';
   }
-  return speaker + '_' + fallback + '.png';
 }
 
 export function emotionSymbol(expression: Expression): string {

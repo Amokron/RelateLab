@@ -1,7 +1,7 @@
-import { common } from '@kit.AbilityKit';
+import type { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { decodeSave, encodeSave, GameState } from './Game';
-import { VERSION } from './Game';
+import type { GameState } from './Game';
+import { decodeSave, encodeSave, VERSION } from './Game';
 
 export interface RestoredSave {
   state: GameState;
@@ -10,6 +10,7 @@ export interface RestoredSave {
 
 const SLOT_KEY: string = 'chapter-v1';
 const ENDINGS_KEY: string = 'endings-v1';
+const FILM_KEY: string = 'film-seen-v1';
 
 export class SaveSlot {
   private readonly preferences: preferences.Preferences;
@@ -20,6 +21,19 @@ export class SaveSlot {
 
   static async open(context: common.UIAbilityContext): Promise<SaveSlot> {
     return new SaveSlot(await preferences.getPreferences(context, { name: 'relatelab_progress' }));
+  }
+
+  async hasSeenFilm(): Promise<boolean> {
+    try {
+      return await this.preferences.get(FILM_KEY, false) === true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async markFilmSeen(): Promise<void> {
+    await this.preferences.put(FILM_KEY, true);
+    await this.preferences.flush();
   }
 
   async load(): Promise<RestoredSave | undefined> {

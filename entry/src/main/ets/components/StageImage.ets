@@ -17,6 +17,8 @@ export struct StageImage {
   @Prop fadeOutMs: number = 60;
   @Prop fadeInMs: number = 100;
   @Prop dimBrightness: number = 0.60;
+  @Prop fit: ImageFit = ImageFit.Cover;
+  @Prop listenerLight: number = 0.55;
   @Prop testId: string = '';
 
   @State private visibleSource: string = '';
@@ -29,7 +31,7 @@ export struct StageImage {
 
   aboutToAppear(): void {
     this.visibleSource = this.source;
-    this.focusBrightness = this.listening ? 0.55 : 1;
+    this.focusBrightness = this.listening ? this.listenerLight : 1;
     this.mounted = true;
   }
 
@@ -60,7 +62,7 @@ export struct StageImage {
       return;
     }
     this.getUIContext().animateTo({ duration: 260, curve: Curve.EaseInOut }, (): void => {
-      this.focusBrightness = this.listening ? 0.55 : 1;
+      this.focusBrightness = this.listening ? this.listenerLight : 1;
     });
   }
 
@@ -102,7 +104,7 @@ export struct StageImage {
   build() {
     Stack() {
       Image($rawfile(this.visibleSource))
-        .width('100%').height('100%').objectFit(ImageFit.Cover)
+        .width('100%').height('100%').objectFit(this.fit)
         .syncLoad(true).draggable(false)
         .modulateImageLight(this.imageBrightness * this.focusBrightness)
         .hitTestBehavior(HitTestMode.None)
