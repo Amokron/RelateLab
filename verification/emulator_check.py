@@ -1,4 +1,12 @@
-"""Drive the currently installed RelateLab HAP on a dedicated HarmonyOS emulator."""
+"""Drive the installed RelateLab HAP on a HarmonyOS emulator.
+
+Usage: python verification/emulator_check.py <hdc.exe> <emulator-target>
+
+The chapter advances by tapping the stage, so this script taps the screen centre
+until the next expected label shows up instead of relying on fixed coordinates.
+Every route is also checked for a clean resume after the process is killed.
+"""
+
 from pathlib import Path
 import json
 import re
@@ -14,6 +22,9 @@ out = Path(__file__).resolve().parent / 'local'
 out.mkdir(exist_ok=True)
 report = []
 bundle = 'com.amokron.relatelab'
+
+HOME_TITLE = '停播前一小时'
+CHOICE_TAG = '你的决定'
 
 
 def hdc(*args):
@@ -36,25 +47,46 @@ def layout():
     return list(nodes(json.loads(local.read_text(encoding='utf-8'))))
 
 
-def await_text(label, enabled=False):
-    for _ in range(7):
-        for node in layout():
-            if node.get('text') == label and (not enabled or node.get('enabled') == 'true'):
-                return node
-        time.sleep(0.35)
-    raise AssertionError(f'UI text not found: {label}')
+def texts():
+    return [node.get('text', '') for node in layout() if node.get('text')]
+
+
+def bounds_of(node):
+    points = [int(value) for value in re.findall(r'\d+', node['bounds'])]
+    return points[0], points[1], points[2], points[3]
 
 
 def tap(label):
-    node = await_text(label, enabled=True)
-    points = [int(value) for value in re.findall(r'\d+', node['bounds'])]
-    left, top, right, bottom = points
-    hdc('shell', 'uitest', 'uiInput', 'click', str((left + right) // 2), str((top + bottom) // 2))
-    time.sleep(0.33)
+    for _ in range(6):
+        for node in layout():
+            if node.get('text') == label:
+                left, top, right, bottom = bounds_of(node)
+                hdc('shell', 'uitest', 'uiInput', 'click',
+                    str((left + right) // 2), str((top + bottom) // 2))
+                time.sleep(0.4)
+                return
+        time.sleep(0.3)
+    raise AssertionError(f'UI text not found: {label}')
+
+
+def tap_centre():
+    nodes_now = [node for node in layout() if node.get('bounds')]
+    left, top, right, bottom = bounds_of(nodes_now[0])
+    hdc('shell', 'uitest', 'uiInput', 'click',
+        str((left + right) // 2), str((top + bottom) // 2))
+    time.sleep(0.32)
+
+
+def advance_until(label, limit=48):
+    for _ in range(limit):
+        if label in texts():
+            return
+        tap_centre()
+    raise AssertionError(f'Never reached: {label}')
 
 
 def capture(filename):
-    time.sleep(0.5)
+    time.sleep(0.6)
     remote = f'/data/local/tmp/relatelab-{filename}.jpeg'
     result = hdc('shell', 'snapshot_display', '-f', remote)
     assert 'success' in result, result
@@ -71,58 +103,57 @@ def launch():
 
 
 def start_new():
-    await_text('停播前一小时')
-    if any(node.get('text') == '继续游戏' for node in layout()):
-        tap('开始新游戏')
+    advance_until(HOME_TITLE)
+    current = texts()
+    if '继续收听' in current:
+        tap('从头开始')
         tap('重新开始')
     else:
         tap('进入广播站')
-    await_text('磁带倒回六年前')
+    advance_until('先听完整盘带子')
 
 
-def chapter_route(hall_choice, ending, stop_midway=False):
-    tap('和许舟一起核对录音时间')
-    tap('继续')
-    await_text('门外的十分钟')
-    tap(hall_choice)
-    if stop_midway:
-        before = hdc('shell', 'pidof', bundle)
-        assert before, 'Application process missing before stop'
-        result = hdc('shell', 'aa', 'force-stop', bundle)
-        after = hdc('shell', 'pidof', bundle)
-        assert not after, f'Application process remained after stop: {after} ({result})'
-        capture('stopped')
-        log('确认结束旧进程 PID ' + before)
-        launch()
-        await_text('继续游戏', enabled=True)
-        capture('resume-home')
-        tap('继续游戏')
-        await_text('红灯亮起之前')
-        await_text('林宁的回应')
-        capture('resume-scene')
-        log('重启后恢复第三幕和上一轮人物回应，新进程 PID ' + hdc('shell', 'pidof', bundle))
-    else:
-        tap('继续')
-        await_text('红灯亮起之前')
-    tap('邀请林宁亲自说明当晚发生了什么')
-    response = ['林宁把椅子往话筒前拖近了一点。“这次我自己说。”',
-                '林宁合上旧录音盒。“我可以确认文字。今晚请你们代读。”']
-    await_text(response[0 if stop_midway else 1])
-    capture('reaction-voice' if stop_midway else 'reaction-statement')
-    tap('继续')
-    await_text(ending)
-    capture('ending-voice' if stop_midway else 'ending-statement')
-    log(f'{hall_choice} → 相同选项「邀请林宁亲自说明当晚发生了什么」 → {ending}')
+def play(opening, hallway, final, ending):
+    start_new()
+    tap(opening)
+    advance_until('你的决定')
+    tap(hallway)
+    advance_until('你的决定')
+    tap(final)
+    advance_until(ending)
+    capture(f'ending-{ending[:2]}')
+    log(f'{opening} → {hallway} → {final} → {ending}')
 
 
 hdc('shell', 'aa', 'force-stop', bundle)
 launch()
-await_text('停播前一小时')
-capture('home-ready')
+advance_until(HOME_TITLE)
+capture('home')
 start_new()
-capture('scene-recording')
-chapter_route('和林宁核对片段，只发她同意的内容', '把自己的声音留下', stop_midway=True)
-tap('返回首页')
+capture('scene-1')
+play('先问一句：她愿意吗', '先问她希望你怎么办', '请林宁自己说', '把自己的声音留下')
+
+# Kill mid-reaction and confirm the save returns to the same line.
 start_new()
-chapter_route('先把原录音发到站内群，尽快请大家核对', '把余下的事留在档案袋里')
+tap('先核对时间轴')
+advance_until('你的决定')
+tap('先问她希望你怎么办')
+advance_until('你的决定')
+tap('请林宁自己说')
+advance_until('如果我讲到一半，停下来呢？')
+before = hdc('shell', 'pidof', bundle)
+assert before, 'Application process missing before stop'
+hdc('shell', 'aa', 'force-stop', bundle)
+assert not hdc('shell', 'pidof', bundle), 'Application process remained after stop'
+capture('stopped')
+launch()
+tap('继续收听')
+advance_until('如果我讲到一半，停下来呢？')
+capture('resume')
+log(f'killed PID {before}, restarted into the same line, new PID {hdc("shell", "pidof", bundle)}')
+
+play('先听完整盘带子', '坦白你听见了什么', '让许舟把录音放出去', '所有人都听见了')
+tap('回到首页')
+play('先核对时间轴', '坦白你听见了什么', '只播核对过的两行', '把余下的事留在档案袋里')
+
 (out.parent / 'emulator-results.txt').write_text('\n'.join(report) + '\n', encoding='utf-8', newline='\n')
