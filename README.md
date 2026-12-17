@@ -61,9 +61,11 @@ hvigorw --mode module -p product=default -p module=entry@default assembleHap --n
 node --disable-warning=ExperimentalWarning verification/check.mjs --audio-ready
 ```
 
-- 8 个 Python 对照样例，81 条路线，12,238 个状态编解码检查点。三种结局分别有 7、47、27 条路径。检查点包含重复前缀和序章，不等同于设备写盘次数。
+- 8 个固定对照样例，81 条路线，12,238 个状态编解码检查点。三种结局分别有 7、47、27 条路径。检查点包含重复前缀和序章，不等同于设备写盘次数。
 - 覆盖精确阈值、非法选项、旧版迁移、伪造存档、首次及覆盖写盘失败。[模块测试日志](verification/results.txt) · [模拟器重现步骤](docs/demo/README.md)
 - 248 条剧情对白与旁白均附 WAV。独立梗概的七屏为文字卡，语音可选。[片头与包内资源校验](verification/media-results.txt) · [配音清单](docs/VoiceDirection.md) · [时长和字速质检](verification/voice-qc.csv)
+
+如需单独复核数值，在仓库根目录执行 `python verification/make_reference.py --check`（Python 3.9 及以上，仅用标准库）。脚本按两名角色的参数各计算四个样例，逐项核对信任、披露意愿和边界开放度。省略 `--check` 时将结果输出到终端，原始测试数据保持不变。
 
 ## 工程位置
 
@@ -77,4 +79,6 @@ node --disable-warning=ExperimentalWarning verification/check.mjs --audio-ready
 
 ## 来源与分工
 
-本项目由 Amokron 负责选题、角色与交互设计、规则移植、工程集成和验收。关系模型取自人格实验室 Relationship Engine v1.12 的角色更新子集，剧情使用预写事件和回应，游戏全程可离线运行。插画由 ImageGen 辅助生成，普通话配音由 MiniMax 合成，Codex 辅助编程、排错、测试与文档整理。
+本项目由 Amokron 负责剧本与交互设计、角色关系规则的实现、工程集成和测试。玩家的选择会改变许舟和林宁的状态，游戏根据此前的决定选择后续对白和结局。剧情、图片与配音都保存在本地，游戏可离线运行。
+
+插画由 ImageGen 辅助生成，普通话配音由 MiniMax 合成，Codex 辅助编程、排错、测试与文档整理。

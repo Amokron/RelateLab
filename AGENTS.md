@@ -35,7 +35,7 @@ python verification/minimax.py --qa
 
 - `entry/src/main/ets/game/Story.ets`：纯内容。`Line`、`Choice`、`Reaction`、三个正文场景 + 三个结局。
 - `entry/src/main/ets/game/Game.ets`：纯逻辑。逐句推进、选项校验、结局判定、存档编解码、对白记录重建、`voiceKey`。
-- `entry/src/main/ets/game/Relationship.ets`：Relationship Engine v1.12 子集，不要为了让剧情「更爽」私改公式。
+- `entry/src/main/ets/game/Relationship.ets`：计算许舟和林宁的信任、披露意愿和边界开放度。调整规则前先核对固定样例与三种结局的条件。
 - `entry/src/main/ets/pages/Index.ets`：唯一页面，首页 / 舞台 / 对白 / 选项 / 记录 / 结局。
 - `entry/src/main/ets/game/Audio.ets`：AVPlayer 逐句语音，按请求编号失效旧播放。
 - `verification/`：不参与打包，但必须与代码同步更新。

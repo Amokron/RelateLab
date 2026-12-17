@@ -51,7 +51,7 @@ function updateValue(current: number, effect: number, rate: number, event: Relat
   if (effect === 0) {
     return current;
   }
-  // v1.12 uses unit reliability and gates for these authored player events.
+  // Severity amplifies losses only. Gains use the remaining headroom.
   const negative = effect < 0;
   const shock = negative ? 1 + 4 * event.severity ** 2 : 1;
   const strength = event.intensity * Math.abs(effect) * shock * rate * (negative ? 0.23 : 0.034);

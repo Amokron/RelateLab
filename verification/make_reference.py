@@ -1,38 +1,73 @@
-"""Export selected R_character cases from an existing Relationship Engine v1.12 checkout."""
-from pathlib import Path
+"""Recalculate the game's eight single-choice examples using only Python 3.9+."""
+import argparse
 import json
-import sys
+import math
+from pathlib import Path
 
-if len(sys.argv) != 2:
-    raise SystemExit('Usage: python verification/make_reference.py <v1.12-directory>')
+# Trust, disclosure and boundary openness at the start of the story.
+START = (0.25, 0.12, 0.15)
+FIELDS = ("trust", "disclosure", "boundary")
+# Trust propensity, response speed, boundary strength and rejection sensitivity.
+# None of the three chapter events has a positive disclosure weight.
+ACTORS = {"warm": (0.8, 0.8, 0.25, 0.4), "reserved": (0.25, 0.22, 0.85, 0.65)}
+CASES = (
+    ("support", 1, 0), ("support", 0.65, 0),
+    ("boundary_respect", 1, 0), ("boundary_violation", 1, 0.75),
+)
 
-engine_root = Path(sys.argv[1]).resolve()
-sys.path.insert(0, str(engine_root))
-from relationship_engine.config import load_config
-from relationship_engine.engine import RelationshipEngine
-from relationship_engine.models import FACTOR_NAMES
 
-config = load_config(engine_root / 'config' / 'default.json')
-fixtures = []
-for personality in ('warm', 'reserved'):
-    for kind, intensity, severity in [
-        ('support', 1, 0), ('support', 0.65, 0),
-        ('boundary_respect', 1, 0), ('boundary_violation', 1, 0.75)
-    ]:
-        engine = RelationshipEngine(config=config, personality=personality)
-        event = {'event_id': 'e1', 'kind': kind, 'actor': 'user', 'intensity': intensity,
-                 'severity': severity, 'reliability': 1, 'evidence': [{'message_id': 'm1', 'quote': kind}]}
-        if kind == 'boundary_respect':
-            event['boundary_mode'] = 'other_respect'
-        engine.process({'turn_id': 't1', 'timestamp': '2026-12-08T21:00:00+08:00',
-                        'messages': [{'id': 'm1', 'speaker': 'user', 'text': kind}],
-                        'factors': {name: 1 for name in FACTOR_NAMES}, 'events': [event]})
-        state = engine.snapshot()['R_character']
-        fixtures.append({
-            'personality': personality, 'event': {'kind': kind, 'intensity': intensity, 'severity': severity},
-            'expected': {'trust': state['T'], 'disclosure': state['D'], 'boundary': state['B']}
-        })
+def example(actor, kind, intensity, severity):
+    trust, speed, boundary, sensitivity = ACTORS[actor]
+    pace = 0.35 + 1.3 * speed
+    gain = pace * (0.35 + 1.3 * trust)
+    if kind == "boundary_violation":
+        loss = 0.7 + 0.8 * sensitivity
+        guarded = loss * (1 + 0.5 * boundary)
+        effects = (-0.7 * loss, -0.8 * guarded, -guarded)
+    elif kind == "boundary_respect":
+        effects = (0.5 * gain, 0, 0.55 * pace * (1 - 0.7 * boundary))
+    elif kind == "support":
+        effects = (0.8 * gain, 0, 0)
+    else:
+        raise ValueError(kind)
 
-output = Path(__file__).with_name('python-reference.json')
-output.write_text(json.dumps(fixtures, indent=2) + '\n', encoding='utf-8')
-print(f'Exported {len(fixtures)} Python reference cases.')
+    result = {}
+    for field, value, weight in zip(FIELDS, START, effects):
+        if weight < 0:
+            strength = -weight * intensity * (1 + 4 * severity ** 2) * 0.23
+            result[field] = value - min(0.4, value * (1 - math.exp(-strength)))
+        else:
+            strength = weight * intensity * 0.034
+            result[field] = value + min(0.04, (1 - value) * (1 - math.exp(-strength)))
+    return {
+        "personality": actor,
+        "event": {"kind": kind, "intensity": intensity, "severity": severity},
+        "expected": result,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check the committed examples without writing files.")
+    args = parser.parse_args()
+    cases = [example(actor, *event) for actor in ACTORS for event in CASES]
+    if not args.check:
+        print(json.dumps(cases, indent=2))
+        return
+    path = Path(__file__).with_name("python-reference.json")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if len(saved) != len(cases):
+        raise SystemExit(f"Expected {len(cases)} cases, found {len(saved)}")
+    for index, (actual, target) in enumerate(zip(cases, saved), 1):
+        for key in ("personality", "event"):
+            if actual[key] != target[key]:
+                raise SystemExit(f"Case {index}: different {key}")
+        for key in FIELDS:
+            if not math.isclose(actual["expected"][key], target["expected"][key],
+                                rel_tol=0, abs_tol=1e-12):
+                raise SystemExit(f"Case {index}: different {key}")
+    print(f"PASS {len(cases)} cases, {len(FIELDS) * len(cases)} values")
+
+
+if __name__ == "__main__":
+    main()
